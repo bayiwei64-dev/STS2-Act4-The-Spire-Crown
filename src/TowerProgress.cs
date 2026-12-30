@@ -25,14 +25,15 @@ internal readonly record struct TowerRoute(Chamber First, Chamber Second, Chambe
 // Shattering a room can change damage, but never rerolls the announced move.
 internal sealed class TowerProgress(TowerRoute route)
 {
-    internal const int Bars=4, Growth=4, RoomGain=2, ClockLimit=12;
-    internal const int Hammer=40, CopperBonus=16, Bolt=4, Hits=8;
+    internal const int Bars=4, Growth=4, RoomGain=3, ClockLimit=12;
+    internal const int Hammer=40, CopperBonus=30, Bolt=4, Hits=8;
+    internal const int DazedPerAttack=3, HeartLimit=200;
     internal const int ShellDamage=4, BurnsPerAttack=2, SlimesPerWave=5, SlimeInterval=3;
     internal static int LifeForBar(int bar) => bar switch
     {
         1 => 100,
         2 or 3 => 200,
-        4 => 300,
+        4 => 400,
         _ => throw new ArgumentOutOfRangeException(nameof(bar))
     };
 
@@ -44,6 +45,11 @@ internal sealed class TowerProgress(TowerRoute route)
     public bool Broken => phase==Phase.Broken;
     public bool NeedsRebuild => phase is Phase.Opening or Phase.Broken;
     public int RoomStrength { get; private set; }
+    // This belongs to the last life bar, including damage during the
+    // rebuilding turn. The room's Beat still waits for player activation.
+    public int? Invincible { get; private set; }
+    public void ResetLimit(int limit) => Invincible=limit;
+    public void SpendLimit(int lost) => Invincible=Math.Max(0,Invincible!.Value-lost);
     private readonly Dictionary<ulong,int> clocks=new();
     public int ClockFor(ulong id)=>clocks.GetValueOrDefault(id);
     public bool Expired(ulong id)=>ClockFor(id)==ClockLimit;

@@ -51,14 +51,23 @@ public sealed class TowerKeeper : MonsterModel
     protected override MonsterMoveStateMachine GenerateMoveStateMachine()
     {
         // The opening gesture and reconstruction are one animation at turn change.
-        MoveState open = new(Open, _ => Task.CompletedTask, new BuffIntent());
         MoveState hammer = new(Slam, _ => Strike(true), new SingleAttackIntent(() => Progress?.SlamDamage ?? Hammer));
         MoveState multi = new(Volley, _ => Strike(false), new MultiAttackIntent(Bolt, Hits));
-        MoveState grow = new(Build, Strengthen, new BuffIntent());
-        open.FollowUpState = hammer;
-        hammer.FollowUpState = multi;
-        multi.FollowUpState = grow;
-        grow.FollowUpState = hammer;
+        MoveState? grow = null;
+        grow = new(Build, BeginPair, new BuffIntent());
+        MoveState open = new(Open, BeginPair, new BuffIntent());
+
+        // The game seeds each monster identically on all clients. Roll once
+        // per pair, never on an intent preview, room change or stun recovery.
+        async Task BeginPair(IReadOnlyList<Creature> targets)
+        {
+            var lead=NextMove;
+            if(lead==grow) await Strengthen(targets);
+            var (first,second)=Rng.NextInt(2)==0 ? (hammer,multi) : (multi,hammer);
+            lead.FollowUpState=first;
+            first.FollowUpState=second;
+            second.FollowUpState=grow;
+        }
         return new MonsterMoveStateMachine([open, hammer, multi, grow], open);
     }
 
@@ -105,15 +114,15 @@ public sealed class TowerKeeper : MonsterModel
         await attack.Execute(null);
         if (!Creature.IsAlive) return;
         if (copper && !p.Broken && attack.Results.SelectMany(r=>r).Any(hit=>hit.WasFullyBlocked && hit.Receiver.IsPlayer))
-            await CreatureCmd.Stun(Creature, Volley);
+            await CreatureCmd.Stun(Creature, NextMove.FollowUpState!.Id);
 
         // Only an intact room can generate new statuses. Count attack actions, not hits.
         if (p.Broken) return;
         if (p.Room==Chamber.Hexaghost) await Scatter<Burn>(BurnsPerAttack);
-        if (hammer && p.Room==Chamber.Awakened) await Scatter<MegaCrit.Sts2.Core.Models.Cards.Void>(1, PileType.Draw);
+        if (p.Room==Chamber.Awakened) await Scatter<MegaCrit.Sts2.Core.Models.Cards.Void>(1, PileType.Draw);
         if (p.Room==Chamber.Twins)
         {
-            if(p.TwinsAttack())await Scatter<Dazed>(2);
+            if(p.TwinsAttack())await Scatter<Dazed>(DazedPerAttack);
             display?.Refresh();
         }
     }
@@ -183,15 +192,31 @@ public sealed class TowerKeeper : MonsterModel
     }
 
     public override decimal ModifyHpLostAfterOstyLate(Creature target, decimal amount, ValueProp props,
-        Creature? dealer, CardModel? cardSource, DamagePreviewTiming timing) =>
-        target==Creature && Progress.Broken ? 0 : amount;
+        Creature? dealer, CardModel? cardSource, DamagePreviewTiming timing)
+    {
+        if(target!=Creature)return amount;
+        if(Progress.Broken)return 0;
+        return Progress.Invincible is int left ? Math.Min(amount,left) : amount;
+    }
+
+    // Only charge actual HP loss. Intent previews, block and prevented damage
+    // never spend the allowance. Doom executes via ShouldDie, not damage.
+    public override Task AfterCurrentHpChanged(Creature creature,decimal delta)
+    {
+        if(creature==Creature && delta<0 && Progress.Invincible is >0)
+        {
+            Progress.SpendLimit((int)-delta);
+            if(creature.IsAlive)display?.RefreshLimit();
+        }
+        return Task.CompletedTask;
+    }
 
     // Damage previews also call ModifyHpLost. Trigger the ricochet only on
     // a real hit and leave the lockout and the combat queue untouched.
     public override Task BeforeDamageReceived(PlayerChoiceContext choiceContext,Creature target,decimal amount,
         ValueProp props,Creature? dealer,CardModel? cardSource)
     {
-        if(target==Creature && amount>0 && Progress.Broken)display?.Deflect();
+        if(target==Creature && amount>0 && (Progress.Broken || Progress.Invincible==0))display?.Deflect();
         return Task.CompletedTask;
     }
 
@@ -216,6 +241,15 @@ public sealed class TowerKeeper : MonsterModel
         if (Progress.Room==Chamber.Champ) display?.Beat();
     }
 
+    private int Scaled(int amount)=>(int)Creature.ScaleHpForMultiplayer(amount,CombatState.Encounter,
+        CombatState.Players.Count,CombatState.RunState.CurrentActIndex);
+
+    private void ResetHeartLimit()
+    {
+        Progress.ResetLimit(Scaled(HeartLimit));
+        display?.RefreshLimit();
+    }
+
     private async Task RebuildRoom()
     {
         var p=Progress;
@@ -232,10 +266,10 @@ public sealed class TowerKeeper : MonsterModel
         // before poison and the announced attack, never on room activation.
         if (p.Bar>1)
         {
-            var life=Creature.ScaleHpForMultiplayer(LifeForBar(p.Bar),CombatState.Encounter,
-                CombatState.Players.Count,CombatState.RunState.CurrentActIndex);
+            var life=Scaled(LifeForBar(p.Bar));
             if (Creature.MaxHp!=life) Creature.SetMaxHpInternal(life);
             Creature.SetCurrentHpInternal(life);
+            if(final)ResetHeartLimit();
         }
         display?.Land();
         if (!timing.Skip) await Cmd.Wait(timing.Seconds(timing.Length-land));
@@ -248,7 +282,9 @@ public sealed class TowerKeeper : MonsterModel
         var p=Progress;
         if (side==CombatSide.Enemy)
         {
-            if (p.NeedsRebuild && participants.Contains(Creature)) await RebuildRoom();
+            if (!participants.Contains(Creature)) return;
+            if (p.NeedsRebuild) await RebuildRoom();
+            else if (p.Bar==Bars) ResetHeartLimit();
             return;
         }
         if (side!=CombatSide.Player) return;

@@ -31,7 +31,7 @@ internal static class SignArt
             Sign.Glass=>GD.Load<Texture2D>("res://images/powers/aeonglass_dominion_power.png"),
             Sign.Pain=>ModelDb.Power<DisintegrationPower>().Icon,
             Sign.Memory=>GD.Load<Texture2D>("res://images/atlases/power_atlas.sprites/no_draw_power.tres"),
-            Sign.Ward=>Effect("128/forcefield"),
+            Sign.Ward or Sign.Invincible=>Effect("128/forcefield"),
             Sign.Clock=>Effect("128/time"),
             Sign.Heart=>Effect("128/beat"),
             Sign.Guardian=>Effect("128/sharpHide"),
@@ -86,7 +86,7 @@ internal static class SignArt
             Sign.Clock=>Cut("cc8c3e","M9 63Q14 3 68 10Q125 16 117 71Q108 123 54 116Q10 108 9 63",true)+
                 Cut("342442","M23 61Q33 23 64 24Q105 25 102 68Q96 108 60 102Q23 98 23 61")+
                 Cut("fff1aa","M53 31L66 32 68 63 90 78 81 85 54 70Z"),
-            Sign.Ward=>Cut("4775a6","M15 30L64 10 112 27 96 86 63 117 31 90Z",true)+
+            Sign.Ward or Sign.Invincible=>Cut("4775a6","M15 30L64 10 112 27 96 86 63 117 31 90Z",true)+
                 Cut("c6f9fb","M23 35L60 17 61 105 37 84ZM67 20L104 30 64 50Z"),
             _=>throw new InvalidDataException(kind.ToString())
         };

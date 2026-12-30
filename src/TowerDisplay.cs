@@ -237,10 +237,23 @@ internal sealed class TowerDisplay
             field=new ArchitectWard(actor.Hitbox,timing);
     }
 
+    internal void RefreshLimit()
+    {
+        if(!GodotObject.IsInstanceValid(room) || boss.Progress.Invincible is not int left)return;
+        CombatSigns.Show(boss.Creature,Sign.Invincible,left);
+        if(left==0 && field==null && room.GetCreatureNode(boss.Creature) is {} actor)
+            field=new ArchitectWard(actor.Hitbox,default);
+        else if(left>0 && field!=null)
+        {
+            field.Release(default);
+            field=null;
+        }
+    }
+
     internal void Deflect()
     {
         field?.Strike();
-        CombatSigns.Trigger(boss.Creature,Sign.Ward);
+        CombatSigns.Trigger(boss.Creature,boss.Progress.Invincible==0?Sign.Invincible:Sign.Ward);
     }
 
     internal void Shift(RoomTiming timing)
