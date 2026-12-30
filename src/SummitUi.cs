@@ -100,11 +100,11 @@ internal static class SummitUi
     {
         const string id="BlueKey";
         var old=collection.GetNodeOrNull<Button>(id);
-        if (old!=null) old.Visible=false;
+        if (old!=null){old.Disabled=true;old.Visible=false;}
         if(!enable || Summit.Current is not {InSummit:false} keys || keys.Has(KeyJourney.Blue) ||
             Summit.State?.CurrentRoom is not TreasureRoom ||
             RunManager.Instance.TreasureRoomRelicSynchronizer.CurrentRelics is not {Count:>0}) return;
-        if(old!=null){old.Visible=true;return;}
+        if(old!=null){old.Disabled=false;old.Visible=true;return;}
         var btn=new Button{Name=id,Flat=true,Size=new(360,174),MouseDefaultCursorShape=Control.CursorShape.PointingHand};
         collection.AddChild(btn);
         btn.SetAnchorsPreset(Control.LayoutPreset.Center);
@@ -126,6 +126,7 @@ internal static class SummitUi
         var loc=LocManager.Instance;
         loc.SubscribeToLocaleChange(Translate);
         btn.TreeExiting+=()=>loc.UnsubscribeToLocaleChange(Translate);
+        if(keys.Party && LocalTreasure.Bind(collection,btn,keys))return;
         btn.Pressed+=()=>{
             var sync=RunManager.Instance.TreasureRoomRelicSynchronizer;
             if (keys.TakingBlue || keys.Has(KeyJourney.Blue) || sync.CurrentRelics is not {Count:>0}) return;

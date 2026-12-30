@@ -61,7 +61,8 @@ internal static class Summit
             h.Patch(original,before==null?null:new HarmonyMethod(typeof(Summit),before),
                 after==null?null:new HarmonyMethod(typeof(Summit),after));
         }
-        Patch(typeof(RunState),"CreateShared",after:nameof(Attach));
+        h.Patch(AccessTools.Method(typeof(RunState),"CreateShared"),
+            postfix:new HarmonyMethod(typeof(Summit),nameof(Attach)){priority=Priority.Last});
         Patch(typeof(LocManager),"SetLanguageInternal",after:nameof(Translate));
         Patch(typeof(RestSiteOption),"get_Icon",nameof(RecallIcon));
         h.Patch(AccessTools.Method(typeof(RestSiteSynchronizer),"ChooseLocalOption"),
@@ -108,8 +109,13 @@ internal static class Summit
             Practice.SessionActive || __result.Acts.Count is not (3 or 4)) return;
         if (__result.Acts.Count==4 && !IsFourth(__result.Acts[3])) return;
         if (__result.Acts.Count==3 && __result.Players.Any(p=>p.Relics.Any(r=>r.GetType().FullName=="SpireHeart.SpireHeartControllerRelic"))) return;
-        if (__result.RunModels is List<RunModel> models)
-            models.Add((KeyJourney)ModelDb.RunModel<KeyJourney>().MutableClone());
+        var models=__result.RunModels;
+        if(models.Any(m=>m is KeyJourney))return;
+        var journey=(KeyJourney)ModelDb.RunModel<KeyJourney>().MutableClone();
+        // Some model registries publish an array instead of the vanilla list.
+        if(models is List<RunModel> list)list.Add(journey);
+        else AccessTools.PropertySetter(typeof(RunState),nameof(RunState.RunModels))
+            .Invoke(__result,[models.Append(journey).ToArray()]);
     }
 
     // Vanilla only defines indices 0..2. Use its last-act elite/boss curves
