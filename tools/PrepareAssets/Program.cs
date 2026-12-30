@@ -26,6 +26,7 @@ var expected = new List<string> { "HeartLab.Art", "HeartLab.ArchitectMap" };
 expected.AddRange(Enumerable.Range(1,4).Select(i => $"HeartLab.door_maker_placeholder_{i}.png"));
 expected.AddRange(new[]{"eyes2","glowSpark","shine1","shoulder2"}.Select(id => "HeartLab.Finale."+id));
 expected.AddRange(new[]{"forge","rend","systole"}.SelectMany(id => new[]{"HeartLab.Chamber."+id,"HeartLab.Chamber."+id+"-fast"}));
+expected.AddRange(new[]{"HeartLab.Chamber.strengthen","HeartLab.Chamber.heartbeat"});
 expected.AddRange(new[]{"defeat-1","defeat-2","defeat-3","defeat-4","defeat-hit","heart","summit","victory-hit","victory"}
     .Select(id => "HeartLab.Score."+id));
 

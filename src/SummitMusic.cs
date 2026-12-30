@@ -12,6 +12,7 @@ namespace HeartLab;
 // The Ending keeps its main loop even at the camp, merchant and elite.
 internal sealed class SummitMusic
 {
+    internal const float BossGain=.70f;
     private static SummitMusic? active;
     private readonly NRunMusicController owner;
     private readonly AudioStreamPlayer music=new(){Name="HeartLabScore"};
@@ -128,6 +129,23 @@ internal sealed class SummitMusic
         score.Play("heart",true);
     }
 
+    internal static void Duck(Node stage,RoomTiming clock,bool final)
+    {
+        if(active is not {boss:true,ended:false} score)return;
+        void Gain(float value)
+        {
+            if(active!=score || score.ended)return;
+            score.scoreGain=value;
+            score.ApplyVolume();
+        }
+        float low=final?.22f:.55f;
+        var t=clock.Animate(stage);
+        t.TweenMethod(Callable.From<float>(Gain),1f,low,.35).SetDelay(final?0:.32);
+        float impact=final?RoomTiming.Surge:RoomTiming.Floor;
+        t.Parallel().TweenMethod(Callable.From<float>(Gain),low,1f,clock.Length-impact).SetDelay(impact);
+        stage.TreeExiting+=()=>Gain(1);
+    }
+
     private void Won(CombatRoom room)
     {
         if(room.Encounter is TowerTrial)End(true);
@@ -159,6 +177,6 @@ internal sealed class SummitMusic
     {
         // The game already sets Godot's Master and SFX buses, including
         // background mute. Apply the BGM slider only, not Master twice.
-        music.VolumeDb=Mathf.LinearToDb(bgm*bgm*scoreGain*(boss && !ended ? .70f : .82f));
+        music.VolumeDb=Mathf.LinearToDb(bgm*bgm*scoreGain*(boss && !ended ? BossGain : .82f));
     }
 }

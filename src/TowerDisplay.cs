@@ -16,9 +16,11 @@ internal sealed class TowerDisplay
     private readonly BackgroundAssets[] scenes;
     private RoomAura? aura;
     private Sign? active;
+    private readonly Node2D?[] backdrops=new Node2D?[TowerProgress.Bars];
     private Node2D? heart;
     private CanvasItem? alternate;
-    private Node2D? transition;
+    private Node2D? transition, dormantHeart;
+    private Action? heartbeat;
     private ArchitectWard? field;
     private Tween? collapse;
     private float settle;
@@ -28,8 +30,8 @@ internal sealed class TowerDisplay
         boss = model;
         room = combat;
         scenes = backgrounds;
-        if(room.Background!=null) ChangeScene(0,default);
-        else Callable.From(()=>{ if(GodotObject.IsInstanceValid(room) && room.IsInsideTree()) ChangeScene(0,default); }).CallDeferred();
+        if(room.Background!=null) PrepareScenes();
+        else Callable.From(()=>{ if(GodotObject.IsInstanceValid(room) && room.IsInsideTree()) PrepareScenes(); }).CallDeferred();
         // The default story intent is obscured by other mods' top overlays.
         if (room.GetCreatureNode(boss.Creature) is { } actor)
         {
@@ -72,11 +74,16 @@ internal sealed class TowerDisplay
         Chamber.Guardian=>TowerProgress.ShellDamage, Chamber.Hexaghost=>TowerProgress.BurnsPerAttack, _=>0
     };
 
+    internal bool BeginStrengthen()=>GodotObject.IsInstanceValid(room) && room.IsInsideTree() &&
+        room.GetCreatureNode(boss.Creature) is {} actor &&
+        ArchitectSurge.Play(room,actor,boss.Progress.Bar==TowerProgress.Bars);
+
     internal void Beat()
     {
         if(!GodotObject.IsInstanceValid(room))return;
         if(active is {} sign)CombatSigns.Trigger(boss.Creature,sign);
         aura?.Trigger();
+        if(active==Sign.Heart)heartbeat?.Invoke();
     }
 
     // Only an intact Automaton room charges the beam.
@@ -112,6 +119,50 @@ internal sealed class TowerDisplay
 
     internal void TimeWarp()=>ClassicCombatFx.TimeWarp(room);
 
+    // BeforeDamage fires once per strike, not once per player or HP loss.
+    internal void Impact(bool hammer)
+    {
+        if(!GodotObject.IsInstanceValid(room) || !room.IsInsideTree() || TowerFx.Speed>=4)return;
+        // CreatureCmd installs a generic shake on damage or full block.
+        // Replace it after the hit, before rendering, without delaying combat.
+        room.CreateTween().TweenCallback(Callable.From(()=>{
+            if(hammer)TowerFx.Punch(room,30,.50,90);
+            else TowerFx.Punch(room,15,.30,Random.Shared.Next(2)*90);
+        }));
+        if(!hammer)return;
+        var edge=new Sprite2D{Name="HammerFlash",Centered=false,TopLevel=true,
+            Texture=SignArt.Effect("borderGlow2")!,Material=TowerFx.Add,Modulate=new Color("be65ff00")};
+        room.AddChild(edge);
+        edge.Scale=room.GetViewportRect().Size/edge.Texture.GetSize();
+        var flash=edge.CreateTween();
+        flash.TweenProperty(edge,"modulate:a",.8f,.035);
+        flash.TweenProperty(edge,"modulate:a",0f,.24).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+        flash.TweenCallback(Callable.From(edge.QueueFree));
+    }
+
+    // Decode only the rolled route during combat setup. Loading its PNGs
+    // on the first frame of each cast steals time from the staff gesture.
+    private void PrepareScenes()
+    {
+        for(int i=0;i<backdrops.Length;i++)
+        {
+            var chamber=i==0?Chamber.Heart:boss.Progress.Route[i];
+            try
+            {
+                if(ClassicRooms.Create(chamber) is not {} view)continue;
+                view.Hide();
+                ClassicRooms.Attach(view,room.Background,room);
+                backdrops[i]=view;
+            }
+            catch(Exception e) when(e is IOException or UnauthorizedAccessException or InvalidDataException)
+            {
+                GD.PushWarning($"HeartLab: 无法读取一代{chamber}房间，使用二代背景：{e.Message}");
+            }
+        }
+        heart=backdrops[0];
+        ChangeScene(0,default);
+    }
+
     private void ChangeScene(int index,RoomTiming timing)
     {
         var original=room.Background;
@@ -120,24 +171,19 @@ internal sealed class TowerDisplay
             transition.Hide();
             transition.QueueFree();
         }
+        if(dormantHeart!=null)
+        {
+            dormantHeart.Hide();
+            dormantHeart.QueueFree();
+            dormantHeart=null;
+        }
         var outgoing=alternate ?? (CanvasItem?)heart ?? original;
         if (alternate!=null) { alternate.Hide(); alternate.QueueFree(); alternate=null; }
-        var chamber=index==0 ? Chamber.Heart : boss.Progress.Route[index];
-        if(index!=0 || heart==null)
+        if(index!=0 && backdrops[index] is {} ready)
         {
-            try
-            {
-                if(ClassicRooms.Create(chamber) is {} view)
-                {
-                    ClassicRooms.Attach(view,original,room);
-                    if(index==0)heart=view;
-                    else alternate=view;
-                }
-            }
-            catch(Exception e) when(e is IOException or UnauthorizedAccessException or InvalidDataException)
-            {
-                GD.PushWarning($"HeartLab: 无法读取一代{chamber}房间，使用二代背景：{e.Message}");
-            }
+            alternate=ready;
+            backdrops[index]=null;
+            ready.Show();
         }
         if(index!=0 && alternate==null)
         {
@@ -152,8 +198,9 @@ internal sealed class TowerDisplay
         if(heart!=null)heart.Visible=index==0 && !workshop;
         original.Visible=workshop || (alternate==null && heart==null);
         CanvasItem current=workshop ? original : alternate ?? (CanvasItem?)heart ?? original;
-        current.Modulate=workshop && boss.Progress.Broken?new Color("85697c"):Colors.White;
+        current.Modulate=workshop && !timing.Skip?new Color("a28796"):Colors.White;
         if(timing.Skip)return;
+        if(workshop && boss.Progress.Broken)dormantHeart=HeartLink.Dormant(room);
         transition=boss.Progress.Broken
             ? ChamberFx.Fracture(room,outgoing,timing)
             : ChamberFx.Arrive(room,current,heart,boss.Progress.Bar==TowerProgress.Bars,timing,boss);
@@ -181,7 +228,7 @@ internal sealed class TowerDisplay
         ChangeScene(0,timing);
         if(!timing.Skip && transition!=null)
         {
-            settle=timing.Seconds(1.43f);
+            settle=timing.Seconds(timing.Length);
             collapse=transition.CreateTween();
             collapse.TweenInterval(settle);
         }
@@ -209,7 +256,7 @@ internal sealed class TowerDisplay
     internal void Land()
     {
         if(!GodotObject.IsInstanceValid(room) || !room.IsInsideTree())return;
-        if(boss.Progress.Bar==TowerProgress.Bars)HeartLink.Pulse(room);
+        if(boss.Progress.Bar==TowerProgress.Bars)heartbeat=HeartLink.Pulse(room,boss);
     }
 
     internal void Activate()
@@ -217,5 +264,16 @@ internal sealed class TowerDisplay
         if(!GodotObject.IsInstanceValid(room) || !room.IsInsideTree())return;
         if(boss.Progress.Room!=Chamber.Collector && room.GetCreatureNode(boss.Creature) is {} actor)
             aura=new RoomAura(actor,Mark(boss.Progress.Room,true));
+        if(boss.Progress.Room==Chamber.Heart && TowerFx.Speed<4)
+        {
+            // Reveal the label as the room's blood spiral reaches its center.
+            // The preceding Artifact label has finished moving by then.
+            var gain=room.CreateTween();
+            gain.TweenInterval(.36);
+            gain.TweenCallback(Callable.From(()=>{
+                if(boss.Creature.IsAlive && CombatSigns.Find(boss.Creature,Sign.Heart)?.Model is CombatSignPower beat)
+                    ArchitectSurge.ShowGain(beat,boss.Progress.Pulse);
+            }));
+        }
     }
 }

@@ -15,6 +15,7 @@ internal static class StaffCast
         var spine=actor?.Visuals.SpineBody;
         var hand=spine?.GetSkeleton()?.FindBone("arm_b_ik")?.BoundObject;
         float lift=0;
+        float windup=final?clock.SecondBeat+.16f:0;
         if(spine!=null && hand!=null && hand.Call("get_parent").AsGodotObject() is {} parent)
         {
             float x=0,y=0;
@@ -62,14 +63,16 @@ internal static class StaffCast
             void Sweep(float from,float to,float length,Tween.EaseType ease)=>
                 gesture.TweenMethod(Callable.From<float>(v=>lift=v),from,to,length)
                     .SetTrans(Tween.TransitionType.Quad).SetEase(ease);
-            Sweep(0,1,.33f,Tween.EaseType.Out);
-            gesture.TweenInterval(final?1.10:.60);
-            Sweep(1,-.28f,.17f,Tween.EaseType.In);
-            Sweep(-.28f,0,.21f,Tween.EaseType.Out);
+            if(final)gesture.TweenInterval(windup);
+            Sweep(0,1,.60f,Tween.EaseType.Out);
+            gesture.TweenInterval(final?RoomTiming.Surge-windup-.78f:.26f);
+            Sweep(1,-.28f,.18f,Tween.EaseType.In);
+            Sweep(-.28f,0,.34f,Tween.EaseType.Out);
         }
 
         // Two broken arcs close around the nib, then lock to the stone.
         var gleam=Glow(tip,default,new(535,476),new Color("74e9ffcc"));
+        gleam.Modulate=new Color(gleam.Modulate,0);
         var arc=Group(tip);
         for(int k=0;k<2;k++)
         {
@@ -80,15 +83,16 @@ internal static class StaffCast
         arc.Scale=Vector2.One*1.74f;
         arc.Modulate=new Color(1,1,1,0);
         var t=clock.Animate(arc).SetParallel();
-        t.TweenProperty(arc,"modulate:a",1f,.11);
-        t.TweenProperty(arc,"rotation",4.37f,.44);
-        t.TweenProperty(arc,"scale",Vector2.One*.09f,.44);
-        t.TweenProperty(arc,"modulate:a",0f,.12).SetDelay(.32);
-        t.TweenProperty(gleam,"modulate:a",final?.04f:.51f,.22).SetDelay(.23);
+        t.TweenProperty(arc,"modulate:a",1f,.19).SetDelay(windup);
+        t.TweenProperty(arc,"rotation",4.37f,.62).SetDelay(windup);
+        t.TweenProperty(arc,"scale",Vector2.One*.09f,.64).SetDelay(windup);
+        t.TweenProperty(arc,"modulate:a",0f,.12).SetDelay(windup+.55);
+        t.TweenProperty(gleam,"modulate:a",.88f,.42).SetDelay(windup);
+        t.TweenProperty(gleam,"modulate:a",final?0f:.32f,.34).SetDelay(windup+.49);
         if(!final)
         {
             var seal=clock.Animate(tip);
-            seal.TweenInterval(1.08);
+            seal.TweenInterval(1.04);
             seal.TweenCallback(Callable.From(()=>Star(tip,default,Sun,202,-.1f)));
         }
         return tip;

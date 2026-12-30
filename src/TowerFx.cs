@@ -1,4 +1,9 @@
 using Godot;
+using HarmonyLib;
+using MegaCrit.Sts2.Core.Nodes;
+using MegaCrit.Sts2.Core.Nodes.Rooms;
+using MegaCrit.Sts2.Core.Nodes.Screens.Settings;
+using MegaCrit.Sts2.Core.Nodes.Vfx.Utilities;
 using MegaCrit.Sts2.Core.Saves;
 using MegaCrit.Sts2.Core.Settings;
 
@@ -13,6 +18,19 @@ internal static class TowerFx
         FastModeType.Instant=>4f, FastModeType.Fast=>1.45f, _=>1f
     };
     internal static readonly CanvasItemMaterial Add=new(){BlendMode=CanvasItemMaterial.BlendModeEnum.Add};
+
+    // Use the game's single punch channel. Its duration presets skip from
+    // .30 to .80 s; the slam needs .50 s. A heartbeat never cancels a hit.
+    internal static void Punch(NCombatRoom room,float strength,double seconds,float angle,bool ambient=false)
+    {
+        if(NGame.Instance is not {} game || game.ScreenshakeTarget!=room.SceneContainer)return;
+        var channel=game.GetNode<NScreenShake>("ScreenShake");
+        ref var current=ref AccessTools.FieldRefAccess<NScreenShake,ScreenPunchInstance>(channel,"_shakeInstance");
+        if(ambient && current!=null)return;
+        float scale=NScreenshakePaginator.GetShakeMultiplier(SaveManager.Instance.PrefsSave.ScreenShakeOptionIndex);
+        if(scale>0)current=new ScreenPunchInstance(strength*scale,seconds,angle);
+    }
+
     internal static Node2D Group(Node owner,Vector2 position=default)
     {
         var group=new Node2D { Position=position };

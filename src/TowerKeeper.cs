@@ -65,8 +65,19 @@ public sealed class TowerKeeper : MonsterModel
     private async Task Strengthen(IReadOnlyList<Creature> targets)
     {
         var ctx = new ThrowingPlayerChoiceContext();
-        await PowerCmd.Apply<StrengthPower>(ctx, Creature, TowerProgress.Growth, Creature, null);
-        await PowerCmd.Apply<ArtifactPower>(ctx, Creature, 1, Creature, null);
+        bool casting=display?.BeginStrengthen()==true;
+        async Task Grant<T>(int amount) where T:PowerModel
+        {
+            int before=Creature.GetPowerAmount<T>();
+            var power=await PowerCmd.Apply<T>(ctx,Creature,amount,Creature,null,silent:casting);
+            if(casting && power!=null && Creature.IsAlive)
+                ArchitectSurge.ShowGain(power,Creature.GetPowerAmount<T>()-before);
+        }
+        if(casting)await Cmd.CustomScaledWait(.16f,.24f);
+        await Grant<StrengthPower>(TowerProgress.Growth);
+        if(casting)await Cmd.CustomScaledWait(.30f,.32f);
+        await Grant<ArtifactPower>(1);
+        if(casting)await Cmd.CustomScaledWait(.40f,.54f);
     }
 
     private async Task Strike(bool hammer)
@@ -79,11 +90,18 @@ public sealed class TowerKeeper : MonsterModel
         if(copper && display!=null && FocusTarget() is {} target)
         {
             display.Beat();
-            attack.BeforeDamage(()=>display.Hyperbeam(target));
+            attack.BeforeDamage(async ()=>{
+                await display.Hyperbeam(target);
+                display.Impact(true);
+            });
         }
         else
             attack.WithAttackerFx(sfx: "event:/sfx/enemy/enemy_attacks/architect/architect_ending_attack")
-                .WithHitFx("vfx/vfx_attack_lightning");
+                .WithHitFx("vfx/vfx_attack_lightning")
+                .BeforeDamage(()=>{
+                    display?.Impact(hammer);
+                    return Task.CompletedTask;
+                });
         await attack.Execute(null);
         if (!Creature.IsAlive) return;
         if (copper && !p.Broken && attack.Results.SelectMany(r=>r).Any(hit=>hit.WasFullyBlocked && hit.Receiver.IsPlayer))
@@ -161,7 +179,7 @@ public sealed class TowerKeeper : MonsterModel
         if (CombatState.CurrentSide==CombatSide.Player &&
             NCombatRoom.Instance?.GetCreatureNode(creature) is {} actor)
             await actor.UpdateIntent(CombatState.PlayerCreatures);
-        await Cmd.CustomScaledWait(.045f,.085f);
+        await Cmd.CustomScaledWait(.12f,.20f);
     }
 
     public override decimal ModifyHpLostAfterOstyLate(Creature target, decimal amount, ValueProp props,
@@ -206,7 +224,7 @@ public sealed class TowerKeeper : MonsterModel
         p.Rebuild();
         bool final=p.Bar==Bars;
         var timing=display!=null ? RoomTiming.Arrival(final) : default;
-        float land=final ? 1.60f : 1.11f;
+        float land=final ? RoomTiming.Surge : RoomTiming.Floor;
         display?.Shift(timing);
         if (!timing.Skip) await Cmd.Wait(timing.Seconds(land));
         if (!Creature.IsAlive) return;

@@ -133,12 +133,13 @@ internal static class ChamberFx
         if(plate!=null)
         foreach(var shape in Chunks(roll,focus))
         {
-            var tile=Slab(stage,plate,shape,tint,out var edge,out _);
+            var tile=Slab(stage,plate,shape,tint,out var edge,out var lip);
+            lip.Position=Vector2.Zero;
             var delta=tile.Position-focus;
             float near=Mathf.Clamp(delta.Length()/1200,0,1);
-            float delay=.042f+.236f*near;
-            float release=.54f+.16f*near+.06f*roll.NextSingle();
-            float duration=.54f+.22f*roll.NextSingle();
+            float delay=.14f+.49f*near;
+            float release=RoomTiming.Collapse+.15f*near+.06f*roll.NextSingle();
+            float duration=.70f+.19f*roll.NextSingle();
             var shift=delta.Normalized()*(155+roll.NextSingle()*185);
             var start=tile.Position;
             float spin=(roll.NextSingle()-.5f)*1.1f;
@@ -146,8 +147,11 @@ internal static class ChamberFx
             // widening gap shows the real unlit chamber, not a black card.
             edge.Modulate=Colors.Transparent;
             var t=clock.Animate(tile).SetParallel();
-            t.TweenProperty(edge,"modulate:a",1f,.044).SetDelay(delay);
+            t.TweenProperty(edge,"modulate:a",1f,.07).SetDelay(delay);
+            t.TweenProperty(edge,"modulate:a",.62f,.18).SetDelay(delay+.09f);
+            t.TweenProperty(edge,"modulate:a",1f,.13).SetDelay(release-.13f);
             t.TweenProperty(edge,"modulate:a",.16f,.31).SetDelay(release+.05f);
+            t.TweenProperty(lip,"position",new Vector2(0,14),.13).SetDelay(delay);
             t.TweenProperty(tile,"position",start+shift*.032f,.08).SetDelay(delay);
             t.TweenProperty(tile,"position:x",start.X+shift.X,duration).SetDelay(release)
                 .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.Out);
@@ -162,11 +166,11 @@ internal static class ChamberFx
         Splinters(stage,focus,tint,26,460);
         clock.Cue(room,"rend");
         NGame.Instance?.ScreenShake(ShakeStrength.Weak,ShakeDuration.Short,28);
-        At(stage,clock,.56f,()=>{
+        At(stage,clock,RoomTiming.Collapse,()=>{
             NGame.Instance?.ScreenShake(ShakeStrength.Weak,ShakeDuration.Short,48);
             Splinters(stage,focus,Brass,24,819);
-            Dust(stage,new(940,736),clock);
         });
+        At(stage,clock,1.84f,()=>Dust(stage,new(940,736),clock));
         At(stage,clock,clock.Length,stage.QueueFree);
         return stage;
     }
@@ -198,22 +202,22 @@ internal static class ChamberFx
             slab.Position=at+shift;
             slab.Modulate=new Color("66849a00");
             var t=clock.Animate(slab).SetParallel();
-            float start=stop-.43f;
-            t.TweenProperty(slab,"modulate",Colors.White,.31).SetDelay(start);
-            t.TweenProperty(slab,"position",at,.43).SetDelay(start)
+            float start=stop-.51f;
+            t.TweenProperty(slab,"modulate",Colors.White,.40).SetDelay(start);
+            t.TweenProperty(slab,"position",at,.51).SetDelay(start)
                 .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
             t.TweenProperty(edge,"modulate:a",0,.19).SetDelay(stop);
             t.TweenProperty(lip,"position",Vector2.Zero,.14).SetDelay(stop-.09f);
         }
         var key=new Vector2(960,394);
-        Fit(new(0,282),.68f,g,new(832,306),new(887,381),key,new(1033,381),new(1088,306),h,c,b);
-        Fit(new(0,-369),.765f,e,f,h,new(1088,306),new(1033,381),key,new(887,381),new(832,306),g);
-        Fit(new(-430,-30),.84f,new(0,0),e,g,b,a);
-        Fit(new(430,-30),.88f,f,new(1920,0),d,c,h);
-        Fit(new(-240,235),1f,a,b,l,new(0,1080));
-        Fit(new(240,235),1f,c,d,new(1920,1080),r);
-        Fit(new(0,326),1.11f,b,c,r,l);
-        At(stage,clock,1.09f,()=>{
+        Fit(new(0,282),1.43f,g,new(832,306),new(887,381),key,new(1033,381),new(1088,306),h,c,b);
+        Fit(new(0,-369),1.50f,e,f,h,new(1088,306),new(1033,381),key,new(887,381),new(832,306),g);
+        Fit(new(-430,-30),1.57f,new(0,0),e,g,b,a);
+        Fit(new(430,-30),1.61f,f,new(1920,0),d,c,h);
+        Fit(new(-240,235),1.70f,a,b,l,new(0,1080));
+        Fit(new(240,235),1.70f,c,d,new(1920,1080),r);
+        Fit(new(0,326),RoomTiming.Floor,b,c,r,l);
+        At(stage,clock,RoomTiming.Floor,()=>{
             NGame.Instance?.ScreenShake(ShakeStrength.Weak,ShakeDuration.Short,35);
             var flash=Glow(stage,new(952,699),new(2240,188),new Color("ffdb8fc8"));
             clock.Animate(flash).TweenProperty(flash,"modulate:a",0,.29);
@@ -232,7 +236,9 @@ internal static class ChamberFx
             hold.AddChild(new Sprite2D{Texture=old,Centered=false});
         var shade=Paint(hold,new Color("060617"),new(0,0),new(1920,0),new(1920,1080),new(0,1080));
         shade.Modulate=new Color(1,1,1,0);
-        clock.Animate(shade).TweenProperty(shade,"modulate:a",final?.48f:.72f,.31);
+        clock.Animate(shade).TweenProperty(shade,"modulate:a",final?.17f:.72f,final?.48:.40).SetDelay(final?0:.55);
+        if(final)clock.Animate(next).TweenProperty(next,"modulate",Colors.White,.87).SetDelay(RoomTiming.Surge);
+        SummitMusic.Duck(stage,clock,final);
         var design=Group(stage);
         var staff=StaffCast.Raise(stage,room,boss,clock,final,Staff);
         clock.Cue(room,final?"systole":"forge");

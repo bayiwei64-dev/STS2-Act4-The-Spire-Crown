@@ -60,7 +60,7 @@ internal sealed class ArchitectWard
         else
         {
             flash=timing.Animate(field);
-            flash.TweenProperty(field,"modulate:a",.83f,.28).SetDelay(.61);
+            flash.TweenProperty(field,"modulate:a",.83f,.28).SetDelay(RoomTiming.Collapse);
         }
     }
 
