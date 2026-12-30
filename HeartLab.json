@@ -1,0 +1,12 @@
+{
+  "id": "HeartLab",
+  "name": "第四幕：塔冠",
+  "author": "Heart Lab",
+  "version": "1.0.0",
+  "description": "集齐三把钥匙，进入第四幕「塔冠」。支持单人和多人标准模式。\nAct IV: The Spire's Crown. Collect all three keys to face the Doormaker and the Architect in solo or co-op Standard runs.",
+  "has_pck": false,
+  "has_dll": true,
+  "dependencies": [],
+  "affects_gameplay": true,
+  "min_game_version": "0.115.0"
+}

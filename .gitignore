@@ -1,0 +1,18 @@
+# Publish source and documentation only. Local game and Workshop files stay out.
+*
+!/.gitignore
+!/.gitattributes
+!/LICENSE
+!/README.md
+!/BUILD.md
+!/HeartLab.csproj
+!/HeartLab.json
+!/src/
+!/src/*.cs
+!/tools/
+!/tools/PrepareAssets/
+!/tools/PrepareAssets/PrepareAssets.csproj
+!/tools/PrepareAssets/Program.cs
+!/.github/
+!/.github/ISSUE_TEMPLATE/
+!/.github/ISSUE_TEMPLATE/bug.yml

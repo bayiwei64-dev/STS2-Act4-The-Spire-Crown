@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GameDir Condition="'$(GameDir)'==''">$(MSBuildProgramFiles32)\Steam\steamapps\common\Slay the Spire 2</GameDir>
+    <DataDir Condition="'$(DataDir)'==''">$(GameDir)\data_sts2_windows_x86_64</DataDir>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <EmbeddedResource Include="obj/HeartLabAssets/HeartLab.*.bin" LogicalName="%(Filename)" />
+    <Reference Include="sts2" HintPath="$(DataDir)/sts2.dll" Private="false" />
+    <Reference Include="GodotSharp" HintPath="$(DataDir)/GodotSharp.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(DataDir)/0Harmony.dll" Private="false" />
+    <None Update="HeartLab.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="CheckLocalInputs" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(DataDir)/sts2.dll')" Text="Set -p:DataDir to the game folder containing sts2.dll. See BUILD.md." />
+    <Error Condition="'@(EmbeddedResource->Count())' != '25'" Text="Run tools/PrepareAssets with the installed HeartLab 1.0.0 DLL first. See BUILD.md." />
+  </Target>
+</Project>

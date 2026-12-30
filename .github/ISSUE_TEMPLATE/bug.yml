@@ -1,0 +1,27 @@
+name: 问题反馈 / Bug report
+description: 报告单人、联机或再战的问题。 / Report an issue in solo, co-op or Rematch.
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: 游戏和模组版本 / Game and mod versions
+      placeholder: public-beta v0.115.0 · HeartLab 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: run
+    attributes:
+      label: 模式、人数、角色和种子 / Mode, party size, character and seed
+      description: 联机时请注明房主或队员。 / For co-op, specify host or guest.
+  - type: textarea
+    id: description
+    attributes:
+      label: 发生了什么？ / What happened?
+      description: 请写明出问题前的操作和预期结果。 / Include the steps leading up to the issue and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: 其他模组、截图或相关日志 / Other mods, screenshots or log excerpts
+      description: 请隐去个人信息。 / Remove personal information before posting.
