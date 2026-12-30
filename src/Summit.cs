@@ -104,7 +104,7 @@ internal static class Summit
 
     private static void Attach(RunState __result)
     {
-        if (__result.GameMode!=GameMode.Standard || __result.IsCustomGame ||
+        if (__result.GameMode!=GameMode.Standard ||
             Practice.SessionActive || __result.Acts.Count is not (3 or 4)) return;
         if (__result.Acts.Count==4 && !IsFourth(__result.Acts[3])) return;
         if (__result.Acts.Count==3 && __result.Players.Any(p=>p.Relics.Any(r=>r.GetType().FullName=="SpireHeart.SpireHeartControllerRelic"))) return;
