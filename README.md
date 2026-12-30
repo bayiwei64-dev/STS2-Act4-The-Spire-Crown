@@ -6,6 +6,16 @@
 
 **1.0.0** · 适配 `public-beta v0.115.0` · 简体中文 / English · 无需前置模组
 
+## 安装
+
+**[下载安装包 / Download SpireCrown-1.0.0.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.0/SpireCrown-1.0.0.zip)**
+
+1. 退出游戏。在 Steam 库中右键《杀戮尖塔 2》，选择 **管理 → 浏览本地文件**。
+2. 将压缩包里的 `mods` 文件夹解压到游戏根目录，与已有的 `mods` 合并。正确路径是 `Slay the Spire 2/mods/HeartLab/HeartLab.dll`，同一目录下还有 `HeartLab.json`。
+3. 启动游戏，在模组菜单启用「第四幕：塔冠」并重启。主菜单出现「再战」即安装成功。
+
+联机时每位玩家都要安装相同版本。改用创意工坊订阅前，先结束正在进行的塔冠对局，退出游戏并移走手动安装的 `mods/HeartLab` 文件夹。
+
 ## 进入第四幕
 
 | 钥匙 | 取得方式 |
@@ -26,6 +36,18 @@
 
 **Act IV: The Spire's Crown** extends Standard runs in *Slay the Spire 2*, solo or co-op. Version 1.0.0 targets `public-beta v0.115.0` and requires no other mods.
 
+### Installation
+
+**[Download SpireCrown-1.0.0.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.0/SpireCrown-1.0.0.zip)** · [Release notes](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/tag/v1.0.0)
+
+1. Close the game. In your Steam Library, right-click *Slay the Spire 2* and select **Manage → Browse local files**.
+2. Extract the `mods` folder into the game root, merging it with any existing `mods` folder. Check that `Slay the Spire 2/mods/HeartLab/HeartLab.dll` and `HeartLab.json` are in the same folder.
+3. Launch the game, enable **Act IV: The Spire's Crown** (第四幕：塔冠) in the Mods menu, then restart. Look for **Rematch** on the main menu.
+
+For co-op, everyone needs the same version. Before switching to a Workshop subscription, finish your active Crown run, close the game and move the manually installed `mods/HeartLab` folder out of `mods`.
+
+### Reaching Act IV
+
 Collect three keys before defeating the Act III boss:
 
 - **Ruby:** Choose Recall at a Rest Site.
@@ -43,6 +65,6 @@ Choose **Rematch** on the main menu to face either enemy solo. Pick a win or an 
 - [构建说明 / Build instructions](BUILD.md)
 - [钥匙 / Keys](src/KeyJourney.cs) · [联机 / Co-op](src/PartyKeys.cs) · [门扉 / Doormaker](src/GateTrial.cs) · [建筑师 / Architect](src/TowerKeeper.cs) · [再战 / Rematch](src/Picker.cs)
 
-[MIT](LICENSE) 适用于本项目的原创代码。游戏及第三方的美术、音乐、音效等素材不包含在本仓库和授权范围内。
+[MIT](LICENSE) 适用于本项目的原创代码。游戏及第三方的美术、音乐、音效等素材不包含在源码中，也不属于 MIT 授权范围。
 
-The [MIT license](LICENSE) covers this project's original code. Game and third-party assets, including artwork, music and sound effects, are not included in this repository or licensed under the MIT license.
+The [MIT license](LICENSE) covers this project's original code. Game and third-party assets, including artwork, music and sound effects, are excluded from the source tree and the MIT license.
