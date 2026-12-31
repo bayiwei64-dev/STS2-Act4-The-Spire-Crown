@@ -57,6 +57,7 @@ internal static class Summit
     internal static void Install(Harmony h)
     {
         ActFork.Install(h);
+        KeyJourney.InstallEmerald(h);
         SapphireChoice.Install(h);
         void Patch(Type type,string method,string? before=null,string? after=null)
         {
@@ -88,6 +89,7 @@ internal static class Summit
         h.Patch(AccessTools.Method(typeof(NRestSiteCharacter),"_Ready"),
             transpiler:new HarmonyMethod(typeof(Summit),nameof(CampAnimation)));
         Patch(typeof(NMapScreen),"SetMap",after:nameof(MapReady));
+        Patch(typeof(NMapScreen),"Open",nameof(RefreshFire));
         Patch(typeof(NActBanner),"_Ready",after:nameof(SummitBanner));
         Patch(typeof(NMapScreen),"DrawPaths",nameof(Compact));
         Patch(typeof(NMapScreen),"GetRowScrollPos",after:nameof(CenterMap));
@@ -260,14 +262,30 @@ internal static class Summit
     {
         if (Current is not {} keys) return;
         SummitUi.Refresh(keys);
-        if (keys.Marked is {} point && ____mapPointDictionary.TryGetValue(point.coord,out var marker))
-            ClassicUi.Ignite(marker);
+        RefreshFire(____mapPointDictionary);
         if (!keys.InSummit)return;
         foreach(var old in __instance.GetChildren().OfType<NActBanner>()) old.Hide();
         if(____mapPointDictionary.Values.FirstOrDefault(n=>n.Point.PointType==MapPointType.Boss) is {} boss)
         {
             ArchitectCrest.Bind(boss,"%PlaceholderImage","%PlaceholderOutline");
             boss.Scale=new Vector2(.68f,.68f);
+        }
+    }
+
+    private static void RefreshFire(Dictionary<MapCoord,NMapPoint> ____mapPointDictionary)
+    {
+        if(Current is not {InSummit:false} keys)return;
+        keys.RefreshEmerald();
+        var target=keys.Marked?.coord;
+        foreach(var (coord,node) in ____mapPointDictionary)
+        {
+            if(coord==target && node.Point.PointType==MapPointType.Elite)
+                ClassicUi.Ignite(node);
+            else if(node.GetNodeOrNull<Node2D>("HeartLabEmeraldFire") is {} fire)
+            {
+                node.RemoveChild(fire);
+                fire.QueueFree();
+            }
         }
     }
 

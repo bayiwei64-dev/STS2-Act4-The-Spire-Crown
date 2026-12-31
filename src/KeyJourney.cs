@@ -25,7 +25,7 @@ internal enum Blessing
 // Scoped to a single run. The game records localized option IDs in
 // each node's choice list and persists them in both the checkpoint and history.
 // No extra relics, shared global flags or parallel save files.
-public sealed class KeyJourney : RunModel
+public sealed partial class KeyJourney : RunModel
 {
     internal const string Red="HEARTLAB_RECALL", Green="HEARTLAB_EMERALD", Blue="HEARTLAB_SAPPHIRE";
     internal MapPoint? Marked { get; private set; }
@@ -52,19 +52,21 @@ public sealed class KeyJourney : RunModel
         RunState.CurrentMapPointHistoryEntry!.GetEntry((taker??RunState.Players[0]).NetId).RestSiteChoices.Add(key);
         if (key==Green)
         {
+            TraceEmerald($"granted at {RunState.CurrentMapCoord}");
             Marked=null;
             MegaCrit.Sts2.Core.Nodes.Screens.Map.NMapScreen.Instance?.FindChild("HeartLabEmeraldFire",true,false)?.QueueFree();
         }
         SummitUi.Refresh(this,key);
     }
 
-    internal static (MapPoint?,Blessing) Roll(ActMap map,ActModel act,ulong seed,int index)
+    internal static (MapPoint?,Blessing) Roll(ActMap map,ActModel act,ulong seed,int index,HashSet<MapCoord>? reachable=null)
     {
         if(index is <0 or >=3) return default;
         // A replacement chapter still needs a reachable Emerald Key. Use
         // the same tier's pool when there is no matching vanilla boss.
         int start=act switch {Overgrowth=>0,Underdocks=>3,Hive=>6,Glory=>9,_=>index switch {0=>0,1=>6,_=>9}};
-        var points=map.GetAllMapPoints().Where(p=>p.PointType==MapPointType.Elite)
+        reachable??=Reachable(map,map.StartingMapPoint);
+        var points=map.GetAllMapPoints().Where(p=>p.PointType==MapPointType.Elite && reachable.Contains(p.coord))
             .OrderBy(p=>p.coord.row).ThenBy(p=>p.coord.col).ToArray();
         if(points.Length==0) return default;
         var rng=new Rng(seed,"HeartLab.emerald."+index);
@@ -73,13 +75,13 @@ public sealed class KeyJourney : RunModel
 
     public override Task AfterMapGenerated(ActMap map,int actIndex)
     {
+        // RunManager has not assigned the map yet. Other mods can still swap rooms.
+        pendingMap=map;
         Marked=null;
         if (actIndex>=3)
         {
             if(!InSummit)SummitUi.Refresh(this);
         }
-        else if (!Has(Green))
-            (Marked,selected)=Roll(map,RunState.Act,RunState.Rng.Seed,actIndex);
         return Task.CompletedTask;
     }
 
@@ -102,6 +104,9 @@ public sealed class KeyJourney : RunModel
         ritualStarted=false;
         Active=null;
         emeraldFight=null;
+        RefreshEmerald();
+        if(Marked!=null && RunState.CurrentMapCoord==Marked.coord)
+            TraceEmerald($"entered {Marked.coord}: {room.RoomType}");
         if (Marked==null || RunState.CurrentMapCoord!=Marked.coord || Has(Green) ||
             room is not CombatRoom {RoomType:RoomType.Elite, IsPreFinished:false} battle) return;
         emeraldFight=battle;

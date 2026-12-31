@@ -4,11 +4,11 @@
 
 《杀戮尖塔 2》单人和多人标准、恐惧模式扩展。集齐三把钥匙，击败第三幕 Boss，穿过石门登上塔冠。
 
-**1.0.7** · 适配 `public-beta v0.115.0` · 简体中文 / English · 无需前置模组
+**1.0.8** · 适配 `public-beta v0.115.0` · 简体中文 / English · 无需前置模组
 
 ## 安装
 
-**[下载安装包 / Download SpireCrown-1.0.7.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.7/SpireCrown-1.0.7.zip)**
+**[下载安装包 / Download SpireCrown-1.0.8.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.8/SpireCrown-1.0.8.zip)**
 
 1. 退出游戏。在 Steam 库中右键《杀戮尖塔 2》，选择 **管理 → 浏览本地文件**。
 2. 将压缩包里的 `mods` 文件夹解压到游戏根目录，与已有的 `mods` 合并。正确路径是 `Slay the Spire 2/mods/HeartLab/HeartLab.dll`，同一目录下还有 `HeartLab.json`。
@@ -23,6 +23,8 @@
 | 红 | 在休息处选择「回忆」。 |
 | 绿 | 击败地图上带火的精英。 |
 | 蓝 | 打开宝箱，用遗物换取钥匙。 |
+
+如果事件替换了带火精英，火焰会移到前方仍可到达的另一名精英身上。主动绕路不会触发转移。
 
 启用「遗物奖励改为三选一」的个人宝箱模式时，可在奖励列表中用整组遗物换取蓝钥匙，金币可单独领取。
 
@@ -42,11 +44,11 @@
 
 ## English
 
-**Act IV: The Spire's Crown** extends Standard and Dread runs in *Slay the Spire 2*, solo or co-op. Version 1.0.7 targets `public-beta v0.115.0` and requires no other mods.
+**Act IV: The Spire's Crown** extends Standard and Dread runs in *Slay the Spire 2*, solo or co-op. Version 1.0.8 targets `public-beta v0.115.0` and requires no other mods.
 
 ### Installation
 
-**[Download SpireCrown-1.0.7.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.7/SpireCrown-1.0.7.zip)** · [Release notes](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/tag/v1.0.7)
+**[Download SpireCrown-1.0.8.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.8/SpireCrown-1.0.8.zip)** · [Release notes](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/tag/v1.0.8)
 
 1. Close the game. In your Steam Library, right-click *Slay the Spire 2* and select **Manage → Browse local files**.
 2. Extract the `mods` folder into the game root, merging it with any existing `mods` folder. Check that `Slay the Spire 2/mods/HeartLab/HeartLab.dll` and `HeartLab.json` are in the same folder.
@@ -61,6 +63,8 @@ Collect three keys before defeating the Act III boss:
 - **Ruby:** Choose Recall at a Rest Site.
 - **Emerald:** Defeat a burning Elite.
 - **Sapphire:** Take the key instead of a relic from a chest.
+
+If an event replaces a burning Elite, the flame moves to another reachable Elite ahead, if one remains. Taking a different path does not move the flame.
 
 With Relic Reward Choices in personal chest mode, you can take the Sapphire Key instead of choosing a relic. Gold is separate.
 
