@@ -1,10 +1,13 @@
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Dread;
 using MegaCrit.Sts2.Core.Nodes.Vfx;
 using MegaCrit.Sts2.Core.Rooms;
 
 namespace HeartLab;
+
+public sealed class TowerDominion : DominionModel { }
 
 // Training and the custom fourth act share this encounter. It is never rolled
 // in the ordinary boss pool.
@@ -12,6 +15,7 @@ public sealed partial class TowerTrial : EncounterModel
 {
     public override string BossNodePath => "res://images/ui/run_history/ancient";
     public override RoomType RoomType => RoomType.Boss;
+    public override DominionModel GetDominion() => ModelDb.Dominion<TowerDominion>();
     public override bool ShouldGiveRewards => false;
     public override IEnumerable<MonsterModel> AllPossibleMonsters => [ModelDb.Monster<TowerKeeper>()];
     internal BackgroundAssets[] Rooms { get; private set; } = [];
@@ -68,6 +72,11 @@ internal static class PracticeTrials
 
     private static void Localize(LocManager __instance)
     {
+        __instance.GetTable("ascension").MergeWith(new()
+        {
+            ["DREAD.TOWER.description"]=Words.Pick("每当门被击破时，将[blue]1[/blue]张[gold]晕眩[/gold]放入你的弃牌堆。",
+                "Whenever the door breaks, add [blue]1[/blue] [gold]Dazed[/gold] to your discard pile.")
+        });
         string key = ModelDb.GetId<TowerTrial>().Entry;
         __instance.GetTable("encounters").MergeWith(new()
         {

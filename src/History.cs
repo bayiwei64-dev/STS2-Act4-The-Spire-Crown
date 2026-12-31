@@ -10,7 +10,7 @@ internal enum Outcome { Ordinary, Summit, Fallen }
 // A name is only meaningful within the active profile. Keep the index small;
 // reload just the selected run and reject a stale selection after a switch.
 internal sealed record Win(string Name, int Profile, long Time, string Seed, string Hero, int Ascension,
-                           int Cards, int Relics, int PlayerIndex, ulong PlayerId, int PartySize, Outcome Result)
+                           int Cards, int Relics, int PlayerIndex, ulong PlayerId, int PartySize, Outcome Result, bool Dread=false)
 {
     public RunHistory Load()
     {
@@ -46,7 +46,7 @@ internal static class History
         var me = run.Players[index];
         _ = DateTimeOffset.FromUnixTimeSeconds(run.StartTime);
         return new(name, profile, run.StartTime, run.Seed, me.Character.Entry, run.Ascension,
-            me.Deck.Count(), me.Relics.Count(), index, me.Id, run.Players.Count, result);
+            me.Deck.Count(), me.Relics.Count(), index, me.Id, run.Players.Count, result, run.GameMode==GameMode.Dread);
     }
 
     // ModHelper uses the game's current save manager. Yield between batches instead

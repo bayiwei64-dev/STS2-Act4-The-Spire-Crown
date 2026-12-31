@@ -254,10 +254,11 @@ internal sealed partial class Picker(NMainMenu menu)
             if (!row.Visible) continue;
             var w = filtered[n];
             var date = DateTimeOffset.FromUnixTimeSeconds(w.Time).LocalDateTime;
+            var difficulty=w.Dread ? Pick("恐惧","Dread") : $"A{w.Ascension}";
             row.Text = Chinese
-                ? $"{date:yy.MM.dd}    {NameOf(w.Hero)}    A{w.Ascension}    {w.Cards} 张" +
+                ? $"{date:yy.MM.dd}    {NameOf(w.Hero)}    {difficulty}    {w.Cards} 张" +
                   (w.PartySize>1 ? $"    {w.PartySize}人" : w.Result==Outcome.Summit ? "    塔冠" : "")
-                : $"{date:yyyy-MM-dd}   {NameOf(w.Hero)}   A{w.Ascension}   {Units(w.Cards,"card")}" +
+                : $"{date:yyyy-MM-dd}   {NameOf(w.Hero)}   {difficulty}   {Units(w.Cards,"card")}" +
                   (w.PartySize>1 ? $"   {w.PartySize}P" : w.Result==Outcome.Summit ? "   IV" : "");
             Fit(row,20);
             row.TooltipText = $"{date:yyyy-MM-dd HH:mm}   " + Pick($"{w.Relics} 件遗物",Units(w.Relics,"relic"));
@@ -271,7 +272,7 @@ internal sealed partial class Picker(NMainMenu menu)
         if (filtered.Length > 0)
         {
             var w = filtered[selected];
-            title.Text = NameOf(w.Hero)+"   ·   "+Pick($"进阶 {w.Ascension}",$"Ascension {w.Ascension}");
+            title.Text = NameOf(w.Hero)+"   ·   "+(w.Dread ? Pick("恐惧","Dread") : Pick($"进阶 {w.Ascension}",$"Ascension {w.Ascension}"));
             try
             {
                 choice = Challenge.Read(w);

@@ -98,12 +98,20 @@ internal sealed record Challenge(RunHistory History, RunHistoryPlayer Source,
             var controller = player.Relics.FirstOrDefault(r =>
                 r.GetType().FullName == "SpireHeart.SpireHeartControllerRelic");
             if (controller != null) player.RemoveRelicInternal(controller, silent: true);
+            var mode=History.GameMode==GameMode.Dread ? GameMode.Dread : GameMode.Standard;
             var state = await game.StartNewSingleplayerRun(player, false, ActModel.GetDefaultList(),
-                [], History.Seed, GameMode.Standard, false, History.Ascension);
+                [], History.Seed, mode, false, History.Ascension);
             if (!Practice.RunActive || manager.ShouldSave || state.AscensionLevel != History.Ascension)
                 throw new InvalidOperationException(Words.Pick("未能建立同进阶的无存档训练场。","Could not start a rematch at this Ascension level."));
             manager.CombatReplayWriter.IsEnabled = false;
             await Restore(player, fullHealth);
+            if (mode==GameMode.Dread)
+            {
+                // Use the tower's dominion, not the bootstrap act's. Dread removes
+                // it on entering the matching boss, exactly as in a full run.
+                state.Act.GetRoomsDebug().Boss=ModelDb.Encounter<TowerTrial>();
+                state.SetDominion(state.Act.BossEncounter.GetDominion());
+            }
             await manager.EnterMapCoordDebug(state.Map.BossMapPoint.coord,target.RoomType,
                 target.RoomType==RoomType.Elite ? MapPointType.Elite : MapPointType.Boss,target.ToMutable());
             if (state.CurrentRoom is not CombatRoom room || room.Encounter.Id != target.Id)

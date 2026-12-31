@@ -2,7 +2,7 @@
 
 [English](#english)
 
-以下命令在仓库根目录的 PowerShell 中运行。需要 .NET 9 SDK、《杀戮尖塔 2》`public-beta v0.115.0` 和本地已安装的「第四幕：塔冠」1.0.4。
+以下命令在仓库根目录的 PowerShell 中运行。需要 .NET 9 SDK、《杀戮尖塔 2》`public-beta v0.115.0` 和本地已安装的「第四幕：塔冠」1.0.5。
 
 1. 将 `$mod` 设为已有发行版的 DLL 路径，`$game` 设为游戏目录。
 2. 首次构建或从旧版升级时运行 `PrepareAssets`。它只读取这份模组 DLL 中的 27 项内嵌资源，暂存在被 Git 忽略的 `obj/HeartLabAssets/`，不会执行该 DLL。删除 `obj/` 后需重新运行。
@@ -19,7 +19,7 @@ dotnet build HeartLab.csproj -c Release "-p:GameDir=$game"
 
 ## English
 
-Run the PowerShell commands above from the repository root. You need the .NET 9 SDK, *Slay the Spire 2* on `public-beta v0.115.0`, and a local copy of the released **HeartLab 1.0.4** mod.
+Run the PowerShell commands above from the repository root. You need the .NET 9 SDK, *Slay the Spire 2* on `public-beta v0.115.0`, and a local copy of the released **HeartLab 1.0.5** mod.
 
 1. Set `$game` to your game directory. At the prompt, enter the full path to the installed mod's `HeartLab.dll`, without quotes.
 2. Run the preparation step once, and again if you upgrade from an older release or remove `obj/`. It reads the 27 embedded resources from the local mod without executing it. They stay in the ignored `obj/HeartLabAssets/` directory.

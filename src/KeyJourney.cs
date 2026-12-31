@@ -22,7 +22,7 @@ internal enum Blessing
     Ritual, Kin, Ink, Matriarch, Fish, Giant, Crab, Knowledge, Sand, Subject, Queen, Glass
 }
 
-// Scoped to a single standard run. The game records localized option IDs in
+// Scoped to a single run. The game records localized option IDs in
 // each node's choice list and persists them in both the checkpoint and history.
 // No extra relics, shared global flags or parallel save files.
 public sealed class KeyJourney : RunModel
@@ -30,6 +30,7 @@ public sealed class KeyJourney : RunModel
     internal const string Red="HEARTLAB_RECALL", Green="HEARTLAB_EMERALD", Blue="HEARTLAB_SAPPHIRE";
     internal MapPoint? Marked { get; private set; }
     internal Blessing? Active { get; private set; }
+    private CombatRoom? emeraldFight;
     private Blessing selected;
     private Dictionary<ulong,bool>? prices;
     private bool ritualStarted;
@@ -92,8 +93,12 @@ public sealed class KeyJourney : RunModel
         prices=null;
         ritualStarted=false;
         Active=null;
+        emeraldFight=null;
         if (Marked==null || RunState.CurrentMapCoord!=Marked.coord || Has(Green) ||
             room is not CombatRoom {RoomType:RoomType.Elite, IsPreFinished:false} battle) return;
+        emeraldFight=battle;
+        // Dread already applies the act boss's dominion to this elite.
+        if (RunState.GameMode==GameMode.Dread) return;
         Active=selected;
         var enemies=battle.CombatState.Enemies.ToList();
         var ctx=new ThrowingPlayerChoiceContext();
@@ -191,8 +196,9 @@ public sealed class KeyJourney : RunModel
 
     public override Task AfterCombatVictory(CombatRoom room)
     {
-        if (Active!=null && room.RoomType==RoomType.Elite && Marked!=null &&
-            Marked.coord==RunState.CurrentMapCoord) Grant(Green);
+        if (room==emeraldFight && Marked!=null && Marked.coord==RunState.CurrentMapCoord && !Has(Green))
+            Grant(Green);
+        emeraldFight=null;
         Active=null;
         prices=null;
         return Task.CompletedTask;

@@ -3,12 +3,14 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Commands.Builders;
+using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Cards;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.MonsterMoves.Intents;
 using MegaCrit.Sts2.Core.MonsterMoves.MonsterMoveStateMachine;
@@ -253,6 +255,9 @@ public sealed class SealedGate : GateUnit
         await CreatureCmd.Add(body);
         Behind=body;
         opened=true;
+        if (CombatState is CombatState {Dominion:TowerDominion})
+            foreach (var player in CombatState.Players.Where(p=>p.Creature.IsAlive))
+                await CardPileCmd.AddToCombatAndPreview<Dazed>(player.Creature,PileType.Discard,1,null,CardPilePosition.Bottom);
     }
 }
 
