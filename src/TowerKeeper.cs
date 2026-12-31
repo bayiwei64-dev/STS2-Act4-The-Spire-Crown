@@ -113,7 +113,8 @@ public sealed class TowerKeeper : MonsterModel
                 });
         await attack.Execute(null);
         if (!Creature.IsAlive) return;
-        if (copper && !p.Broken && attack.Results.SelectMany(r=>r).Any(hit=>hit.WasFullyBlocked && hit.Receiver.IsPlayer))
+        // A beam already fired is still parried if Thorns shattered its room.
+        if (copper && attack.Results.SelectMany(r=>r).Any(hit=>hit.WasFullyBlocked && hit.Receiver.IsPlayer))
             await CreatureCmd.Stun(Creature, NextMove.FollowUpState!.Id);
 
         // Only an intact room can generate new statuses. Count attack actions, not hits.

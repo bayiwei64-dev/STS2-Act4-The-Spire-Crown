@@ -39,7 +39,7 @@ public sealed class KeyJourney : RunModel
     internal TaskCompletionSource<bool>? RecallRequest {get;set;}
     internal bool Ending {get;set;}
     internal Task<SummitDoor?>? Door {get;set;}
-    internal bool InSummit => RunState.CurrentActIndex==3;
+    internal bool InSummit => RunState.CurrentActIndex==3 && Summit.IsFourth(RunState.Act);
     internal bool Party => RunState.Players.Count>1;
     internal bool Has(string key) => RunState.MapPointHistory.SelectMany(a=>a)
         .Any(n=>n.PlayerStats.Any(s=>s.RestSiteChoices.Contains(key)));
@@ -59,8 +59,10 @@ public sealed class KeyJourney : RunModel
 
     internal static (MapPoint?,Blessing) Roll(ActMap map,ActModel act,ulong seed,int index)
     {
-        int start=act switch {Overgrowth=>0,Underdocks=>3,Hive=>6,Glory=>9,_=>-1};
-        if(start<0 || index>=3) return default;
+        if(index is <0 or >=3) return default;
+        // A replacement chapter still needs a reachable Emerald Key. Use
+        // the same tier's pool when there is no matching vanilla boss.
+        int start=act switch {Overgrowth=>0,Underdocks=>3,Hive=>6,Glory=>9,_=>index switch {0=>0,1=>6,_=>9}};
         var points=map.GetAllMapPoints().Where(p=>p.PointType==MapPointType.Elite)
             .OrderBy(p=>p.coord.row).ThenBy(p=>p.coord.col).ToArray();
         if(points.Length==0) return default;
@@ -71,14 +73,18 @@ public sealed class KeyJourney : RunModel
     public override Task AfterMapGenerated(ActMap map,int actIndex)
     {
         Marked=null;
-        if (!InSummit && !Has(Green))
+        if (actIndex>=3)
+        {
+            if(!InSummit)SummitUi.Refresh(this);
+        }
+        else if (!Has(Green))
             (Marked,selected)=Roll(map,RunState.Act,RunState.Rng.Seed,actIndex);
         return Task.CompletedTask;
     }
 
     public override bool TryModifyRestSiteOptions(Player player,ICollection<RestSiteOption> options)
     {
-        if (InSummit || Has(Red)) return false;
+        if (RunState.CurrentActIndex>=3 || Has(Red)) return false;
         options.Add(new RecallKey(player));
         return true;
     }

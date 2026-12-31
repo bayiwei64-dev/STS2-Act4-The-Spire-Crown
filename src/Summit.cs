@@ -51,10 +51,12 @@ internal sealed class SummitMap : ActMap
 internal static class Summit
 {
     internal static RunState? State => RunManager.Instance.DebugOnlyGetState();
-    internal static KeyJourney? Current => State?.RunModels.OfType<KeyJourney>().FirstOrDefault();
+    internal static KeyJourney? Current => State is {} state &&
+        (state.CurrentActIndex<3 || IsFourth(state.Act)) ? state.RunModels.OfType<KeyJourney>().FirstOrDefault() : null;
 
     internal static void Install(Harmony h)
     {
+        ActFork.Install(h);
         void Patch(Type type,string method,string? before=null,string? after=null)
         {
             var original=method.StartsWith("get_") ? AccessTools.PropertyGetter(type,method[4..]) : AccessTools.Method(type,method);
@@ -134,7 +136,11 @@ internal static class Summit
             ["OPTION_"+KeyJourney.Green+".name"]=Words.Pick("取得绿钥匙","Obtain the Emerald Key"),
             ["OPTION_"+KeyJourney.Blue+".name"]=Words.Sapphire
         });
-        __instance.GetTable("acts").MergeWith(new(){["HEARTLAB_SUMMIT.title"]=Words.Act});
+        __instance.GetTable("acts").MergeWith(new(){
+            ["HEARTLAB_SUMMIT.title"]=Words.Act,
+            ["SPIRE_CROWN.title"]=Words.Act,
+            ["HEARTLAB_SUMMIT.description"]=Words.Pick("挑战门扉缔造者与建筑师。","Face the Doormaker and the Architect.")
+        });
         CombatSigns.Localize(__instance);
         __instance.GetTable("cards").MergeWith(new(){
             ["HEARTLAB_PAIN.description"]=CombatSigns.Rule(Sign.Pain).Replace("，","，\n"),
@@ -165,13 +171,17 @@ internal static class Summit
         return true;
     }
 
-    // Reuse the existing Glory environment, banks and shop. Its distinct
-    // serialized room set identifies this act after an ordinary save/load.
-    internal static bool IsFourth(ActModel act) => act.IsMutable && act.GetRoomsDebug() is { } set &&
+    // Keep recognizing the Glory-based fourth act in pre-1.0.6 saves.
+    internal static bool IsFourth(ActModel act) => act is SpireCrown || act is Glory && act.IsMutable && act.GetRoomsDebug() is { } set &&
         set.eliteEncounters.FirstOrDefault() is GateTrial && set.Boss is TowerTrial;
     internal static ActModel NewAct(ActModel previous)
     {
-        var act=ModelDb.Act<Glory>().ToMutable();
+        var act=ModelDb.Act<SpireCrown>().ToMutable();
+        SetRooms(act,previous);
+        return act;
+    }
+    internal static void SetRooms(ActModel act, ActModel previous)
+    {
         var rooms=new RoomSet {Boss=ModelDb.Encounter<TowerTrial>()};
         // Empty lists are omitted by the game serializer but required on read.
         // Keep Glory's reserve pools; there are no events or hallway nodes here.
@@ -180,7 +190,6 @@ internal static class Summit
         rooms.normalEncounters.AddRange(original.normalEncounters);
         rooms.eliteEncounters.Add(ModelDb.Encounter<GateTrial>());
         act.SetRooms(rooms);
-        return act;
     }
     private static void ActTitle(ActModel __instance,ref LocString __result)
     {
@@ -271,9 +280,13 @@ internal static class Summit
             if(other!=__instance)other.Hide();
     }
 
+    private static bool ChoseCrown(RunState state) => ActFork.Registered
+        ? state.Acts.Count==4 && state.Acts[3] is SpireCrown
+        : state.Acts.Count==3;
+
     private static bool StandUp(ref Task __result)
     {
-        if (State is not {CurrentActIndex:2,Acts.Count:3,CurrentRoom.IsVictoryRoom:true} state ||
+        if (State is not {CurrentActIndex:2,CurrentRoom.IsVictoryRoom:true} state || !ChoseCrown(state) ||
             Current is not {Complete:true} keys) return true;
         // EventRoom.Exit awaits the option task that called WinRun. Let that
         // option finish before EnterAct leaves the room, or it waits on itself.
@@ -307,7 +320,8 @@ internal static class Summit
 
     private static async Task LoadSummit(RunState state)
     {
-        AccessTools.PropertySetter(typeof(RunState),nameof(RunState.Acts)).Invoke(state,[state.Acts.Append(NewAct(state.Act)).ToList()]);
+        if(state.Acts.Count==3)
+            AccessTools.PropertySetter(typeof(RunState),nameof(RunState.Acts)).Invoke(state,[state.Acts.Append(NewAct(state.Act)).ToList()]);
         RunManager.Instance.WinTime=0;
         foreach(var player in state.Players)
         {
@@ -315,13 +329,13 @@ internal static class Summit
             int missing=hero.MaxHp-hero.CurrentHp;
             if(missing>0)await CreatureCmd.Heal(hero,state.AscensionLevel<5?missing:(missing*3+2)/4);
         }
-        await RunManager.Instance.EnterAct(3);
+        await ActFork.EnterMap();
     }
 
     private static bool EndTower(ref Task __result)
     {
         if(Current is {Party:true,Complete:true} team && State is
-            {CurrentActIndex:2,Acts.Count:3,CurrentRoom.IsVictoryRoom:true} state)
+            {CurrentActIndex:2,CurrentRoom.IsVictoryRoom:true} state && ChoseCrown(state))
         {
             __result=EnterSummit(state,team);
             return false;

@@ -26,9 +26,19 @@ internal sealed class SummitMusic
         void Prefix(Type type,string name,string hook) =>
             harmony.Patch(AccessTools.Method(type,name),prefix:new HarmonyMethod(typeof(SummitMusic),hook));
         Prefix(typeof(NRunMusicController),nameof(NRunMusicController.UpdateMusic),nameof(Choose));
+        harmony.Patch(AccessTools.Method(typeof(NRunMusicController),nameof(NRunMusicController.UpdateTrack),[typeof(RoomType)]),
+            prefix:new HarmonyMethod(typeof(SummitMusic),nameof(CampTrack)));
+        Prefix(typeof(NRunMusicController),nameof(NRunMusicController.TriggerCampfireGoingOut),nameof(CampTrack));
         Prefix(typeof(RunManager),nameof(RunManager.OnEnded),nameof(RunEnded));
         Prefix(typeof(NAudioManager),nameof(NAudioManager.SetBgmVol),nameof(Bgm));
     }
+
+    // Replacement acts can stop the native ambience and unload its bank.
+    // Never send fire-on/off to that stale event at the Crown's only camp.
+    // The Crown's continuous score does not require a rest-site transition.
+    private static bool CampTrack() =>
+        Summit.State is not {CurrentRoom:RestSiteRoom,CurrentActIndex:3} state ||
+        !Summit.IsFourth(state.Act) || state.Acts.Take(3).All(a=>a.GetType().Assembly==typeof(RunManager).Assembly);
 
     private static void Choose(NRunMusicController __instance)
     {

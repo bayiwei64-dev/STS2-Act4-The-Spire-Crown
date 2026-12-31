@@ -45,6 +45,11 @@ internal static class SummitUi
     {
         if (NRun.Instance?.GlobalUi.TopBar is not {} bar) return;
         var left=bar.LeftContainer;
+        if (Summit.State is {CurrentActIndex:>=3} && !journey.InSummit)
+        {
+            left.GetNodeOrNull<Control>("HeartLabKeys")?.Hide();
+            return;
+        }
         if (left.GetNodeOrNull<Control>("HeartLabKeys") is not {} keys)
         {
             keys=new Control{Name="HeartLabKeys",CustomMinimumSize=new(70,64),

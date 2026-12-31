@@ -4,11 +4,11 @@
 
 《杀戮尖塔 2》单人和多人标准、恐惧模式扩展。集齐三把钥匙，击败第三幕 Boss，穿过石门登上塔冠。
 
-**1.0.5** · 适配 `public-beta v0.115.0` · 简体中文 / English · 无需前置模组
+**1.0.6** · 适配 `public-beta v0.115.0` · 简体中文 / English · 无需前置模组
 
 ## 安装
 
-**[下载安装包 / Download SpireCrown-1.0.5.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.5/SpireCrown-1.0.5.zip)**
+**[下载安装包 / Download SpireCrown-1.0.6.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.6/SpireCrown-1.0.6.zip)**
 
 1. 退出游戏。在 Steam 库中右键《杀戮尖塔 2》，选择 **管理 → 浏览本地文件**。
 2. 将压缩包里的 `mods` 文件夹解压到游戏根目录，与已有的 `mods` 合并。正确路径是 `Slay the Spire 2/mods/HeartLab/HeartLab.dll`，同一目录下还有 `HeartLab.json`。
@@ -28,9 +28,11 @@
 
 第四幕依次为 **休息处 → 商店 → 门扉缔造者 → 建筑师**。建筑师会在战斗中切换房间，每一幕的房间都取材于初代对应幕的三位 Boss，共有 27 种组合。六名角色各有专属胜利结算特效。
 
+启用 Act Like It 2 后，集齐三把钥匙才会在第三幕结束时看到「塔冠」。你也可以选择其他可用的第四幕或直接胜利。联机时由全队投票。
+
 ## 恐惧模式
 
-恐惧模式下，带火精英只受本幕原有支配，不再额外强化。进入塔冠时，每名玩家再获得一张进阶之灾。每次破门，每名存活的玩家各将一张晕眩放入弃牌堆。集齐钥匙后，只有击败建筑师才算通关。第四幕战败会中断恐惧连胜。
+恐惧模式下，带火精英只受本幕原有支配，不再额外强化。进入塔冠时，每名玩家再获得一张进阶之灾。每次破门，每名存活的玩家各将一张晕眩放入弃牌堆。进入塔冠后，只有击败建筑师才算通关。战败会中断恐惧连胜。
 
 ## 再战
 
@@ -38,11 +40,11 @@
 
 ## English
 
-**Act IV: The Spire's Crown** extends Standard and Dread runs in *Slay the Spire 2*, solo or co-op. Version 1.0.5 targets `public-beta v0.115.0` and requires no other mods.
+**Act IV: The Spire's Crown** extends Standard and Dread runs in *Slay the Spire 2*, solo or co-op. Version 1.0.6 targets `public-beta v0.115.0` and requires no other mods.
 
 ### Installation
 
-**[Download SpireCrown-1.0.5.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.5/SpireCrown-1.0.5.zip)** · [Release notes](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/tag/v1.0.5)
+**[Download SpireCrown-1.0.6.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.6/SpireCrown-1.0.6.zip)** · [Release notes](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/tag/v1.0.6)
 
 1. Close the game. In your Steam Library, right-click *Slay the Spire 2* and select **Manage → Browse local files**.
 2. Extract the `mods` folder into the game root, merging it with any existing `mods` folder. Check that `Slay the Spire 2/mods/HeartLab/HeartLab.dll` and `HeartLab.json` are in the same folder.
@@ -62,7 +64,9 @@ In co-op the party shares the keys. Only the player who takes the Ruby or Sapphi
 
 Visit a Rest Site and a Merchant, then face **the Doormaker** and **the Architect**. The Architect changes rooms mid-fight. Each of the first three acts of the original game contributes one of three boss traits, for 27 possible combinations. Each of the six characters has a unique victory effect.
 
-In Dread, burning Elites keep the act's Dominion without an extra modifier. Each player gains an Ascender's Bane upon entering Act IV. Whenever the door breaks, each living player adds a Dazed to their discard pile. With all three keys, you must defeat the Architect to win. Losing in Act IV ends your Dread streak.
+With Act Like It 2 enabled, collecting all three keys adds the Spire's Crown to the choices after Act III. You can also choose another available fourth act or go straight to victory. In co-op, the party votes.
+
+In Dread, burning Elites keep the act's Dominion without an extra modifier. Each player gains an Ascender's Bane upon entering Act IV. Whenever the door breaks, each living player adds a Dazed to their discard pile. Once you enter the Spire's Crown, you must defeat the Architect to win. A loss there ends your Dread streak.
 
 Choose **Rematch** on the main menu to face either enemy solo. Pick a win or an Act IV loss from your current modded profile. For co-op runs, you play your own deck.
 

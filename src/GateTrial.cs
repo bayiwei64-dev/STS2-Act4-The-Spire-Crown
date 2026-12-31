@@ -287,6 +287,18 @@ public sealed class TrialDoormaker : GateUnit
     {
         await Strike(RetreatDamage);
         if (Creature.IsDead || CombatManager.Instance.IsEnding) return;
+        // Withdrawal is not a death. Settle per-owner arrows and the body's
+        // paired Strength changes while their owners are still in combat.
+        var context=new ThrowingPlayerChoiceContext();
+        foreach(var arrows in Creature.Powers.OfType<ImpaledPower>().ToArray())
+        {
+            await arrows.DislodgeAllArrows(context,null);
+            if (Creature.IsDead || CombatManager.Instance.IsEnding) return;
+            await arrows.RemoveIfNoArrows();
+        }
+        foreach(var effect in Creature.Powers.OfType<TemporaryStrengthPower>().ToArray())
+            await effect.AfterSideTurnEnd(context,CombatSide.Enemy,[Creature]);
+        if (Creature.IsDead || CombatManager.Instance.IsEnding) return;
         await Grow(Growth);
         if (Creature.IsDead || CombatManager.Instance.IsEnding) return;
         var gate=(SealedGate)ModelDb.Monster<SealedGate>().ToMutable();

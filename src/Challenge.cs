@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Modding;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Acts;
 using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Audio;
 using MegaCrit.Sts2.Core.Nodes.Screens.MainMenu;
@@ -99,7 +100,9 @@ internal sealed record Challenge(RunHistory History, RunHistoryPlayer Source,
                 r.GetType().FullName == "SpireHeart.SpireHeartControllerRelic");
             if (controller != null) player.RemoveRelicInternal(controller, silent: true);
             var mode=History.GameMode==GameMode.Dread ? GameMode.Dread : GameMode.Standard;
-            var state = await game.StartNewSingleplayerRun(player, false, ActModel.GetDefaultList(),
+            // Optional chapters need not define a default for every slot.
+            var state = await game.StartNewSingleplayerRun(player, false,
+                [ModelDb.Act<Overgrowth>(),ModelDb.Act<Hive>(),ModelDb.Act<Glory>()],
                 [], History.Seed, mode, false, History.Ascension);
             if (!Practice.RunActive || manager.ShouldSave || state.AscensionLevel != History.Ascension)
                 throw new InvalidOperationException(Words.Pick("未能建立同进阶的无存档训练场。","Could not start a rematch at this Ascension level."));

@@ -2,7 +2,6 @@ using Godot;
 using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Nodes.Vfx.Utilities;
-using MegaCrit.Sts2.Core.Saves;
 using static HeartLab.TowerFx;
 
 namespace HeartLab;
@@ -30,13 +29,8 @@ internal static partial class CollectorCurse
 
     private static void Voice(Node room,int cue,float pitch)
     {
-        var options=SaveManager.Instance.SettingsSave;
-        float volume=options.VolumeMaster*options.VolumeSfx;
-        if(volume<=0)return;
-        // The game's normal audio goes through FMOD. Use the same pair of
-        // squared volume controls for the embedded Vorbis clips.
-        var voice=new AudioStreamPlayer{Stream=sounds.Value[cue],PitchScale=pitch,
-            VolumeDb=Mathf.LinearToDb(volume*volume*.80f)};
+        var voice=new AudioStreamPlayer{Bus="SFX",Stream=sounds.Value[cue],PitchScale=pitch,
+            VolumeDb=Mathf.LinearToDb(.80f)};
         Monitor(voice,cue);
         room.AddChild(voice);
         voice.Finished+=voice.QueueFree;
