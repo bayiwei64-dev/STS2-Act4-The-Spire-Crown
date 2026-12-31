@@ -42,7 +42,9 @@ public sealed partial class KeyJourney : RunModel
     internal Task<SummitDoor?>? Door {get;set;}
     internal bool InSummit => RunState.CurrentActIndex==3 && Summit.IsFourth(RunState.Act);
     internal bool Party => RunState.Players.Count>1;
-    internal bool Has(string key) => RunState.MapPointHistory.SelectMany(a=>a)
+    internal bool StartsWithKeys {get;set;}
+    internal bool Has(string key) => (StartsWithKeys && key is Red or Green or Blue) ||
+        RunState.MapPointHistory.SelectMany(a=>a)
         .Any(n=>n.PlayerStats.Any(s=>s.RestSiteChoices.Contains(key)));
     internal bool Complete => Has(Red) && Has(Green) && Has(Blue);
     internal void Grant(string key,Player? taker=null)

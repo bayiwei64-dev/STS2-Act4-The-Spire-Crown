@@ -65,7 +65,9 @@ internal static class Summit
             h.Patch(original,before==null?null:new HarmonyMethod(typeof(Summit),before),
                 after==null?null:new HarmonyMethod(typeof(Summit),after));
         }
+        StartingKeys.Install(h);
         h.Patch(AccessTools.Method(typeof(RunState),"CreateShared"),
+            prefix:new HarmonyMethod(typeof(Summit),nameof(ReadStartingKeys)),
             postfix:new HarmonyMethod(typeof(Summit),nameof(Attach)){priority=Priority.Last});
         Patch(typeof(LocManager),"SetLanguageInternal",after:nameof(Translate));
         Patch(typeof(RestSiteOption),"get_Icon",nameof(RecallIcon));
@@ -108,7 +110,14 @@ internal static class Summit
         if (LocManager.Instance!=null) Translate(LocManager.Instance);
     }
 
-    private static void Attach(RunState __result)
+    // Consume the host/checkpoint marker before vanilla builds the live modifier list.
+    private static void ReadStartingKeys(ref IReadOnlyList<ModifierModel> modifiers,out bool __state)
+    {
+        __state=modifiers.Any(m=>m is CrownStartingKeys);
+        if(__state) modifiers=modifiers.Where(m=>m is not CrownStartingKeys).ToList();
+    }
+
+    private static void Attach(RunState __result,bool __state)
     {
         if (__result.GameMode is not (GameMode.Standard or GameMode.Dread) ||
             Practice.SessionActive || __result.Acts.Count is not (3 or 4)) return;
@@ -117,6 +126,7 @@ internal static class Summit
         var models=__result.RunModels;
         if(models.Any(m=>m is KeyJourney))return;
         var journey=(KeyJourney)ModelDb.RunModel<KeyJourney>().MutableClone();
+        journey.StartsWithKeys=__state;
         // Some model registries publish an array instead of the vanilla list.
         if(models is List<RunModel> list)list.Add(journey);
         else AccessTools.PropertySetter(typeof(RunState),nameof(RunState.RunModels))

@@ -43,6 +43,7 @@ internal sealed partial class Picker(NMainMenu menu)
         open.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomLeft,Control.LayoutPresetMode.KeepSize);
         open.Position += new Vector2(38,-50);
         open.Pressed += Open;
+        AddKeySwitch();
         var locale=LocManager.Instance;
         locale.SubscribeToLocaleChange(Translate);
         open.TreeExiting += () => {
@@ -60,6 +61,7 @@ internal sealed partial class Picker(NMainMenu menu)
     private void Translate()
     {
         open.Text=Rematch;
+        RefreshKeySwitch();
         if (shade==null) return;
         heading.Text=Rematch;
         close.Text=Pick("关闭","Close");

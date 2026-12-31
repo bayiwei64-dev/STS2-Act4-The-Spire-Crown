@@ -4,11 +4,11 @@
 
 《杀戮尖塔 2》单人和多人标准、恐惧模式扩展。集齐三把钥匙，击败第三幕 Boss，穿过石门登上塔冠。
 
-**1.0.8** · 适配 `public-beta v0.115.0` · 简体中文 / English · 无需前置模组
+**1.0.9** · 适配 `public-beta v0.115.0` · 简体中文 / English · 无需前置模组
 
 ## 安装
 
-**[下载安装包 / Download SpireCrown-1.0.8.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.8/SpireCrown-1.0.8.zip)**
+**[下载安装包 / Download SpireCrown-1.0.9.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.9/SpireCrown-1.0.9.zip)**
 
 1. 退出游戏。在 Steam 库中右键《杀戮尖塔 2》，选择 **管理 → 浏览本地文件**。
 2. 将压缩包里的 `mods` 文件夹解压到游戏根目录，与已有的 `mods` 合并。正确路径是 `Slay the Spire 2/mods/HeartLab/HeartLab.dll`，同一目录下还有 `HeartLab.json`。
@@ -17,6 +17,8 @@
 联机时每位玩家都要安装相同版本。改用创意工坊订阅前，先结束正在进行的塔冠对局，退出游戏并移走手动安装的 `mods/HeartLab` 文件夹。
 
 ## 进入第四幕
+
+在主菜单「再战」旁开启「开局三钥匙」，新局就会直接集齐三把钥匙。默认关闭。联机以房主设置为准，修改设置不影响续局。
 
 | 钥匙 | 取得方式 |
 | --- | --- |
@@ -44,11 +46,11 @@
 
 ## English
 
-**Act IV: The Spire's Crown** extends Standard and Dread runs in *Slay the Spire 2*, solo or co-op. Version 1.0.8 targets `public-beta v0.115.0` and requires no other mods.
+**Act IV: The Spire's Crown** extends Standard and Dread runs in *Slay the Spire 2*, solo or co-op. Version 1.0.9 targets `public-beta v0.115.0` and requires no other mods.
 
 ### Installation
 
-**[Download SpireCrown-1.0.8.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.8/SpireCrown-1.0.8.zip)** · [Release notes](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/tag/v1.0.8)
+**[Download SpireCrown-1.0.9.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.9/SpireCrown-1.0.9.zip)** · [Release notes](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/tag/v1.0.9)
 
 1. Close the game. In your Steam Library, right-click *Slay the Spire 2* and select **Manage → Browse local files**.
 2. Extract the `mods` folder into the game root, merging it with any existing `mods` folder. Check that `Slay the Spire 2/mods/HeartLab/HeartLab.dll` and `HeartLab.json` are in the same folder.
@@ -58,7 +60,9 @@ For co-op, everyone needs the same version. Before switching to a Workshop subsc
 
 ### Reaching Act IV
 
-Collect three keys before defeating the Act III boss:
+To start with all three keys, turn on Start with keys next to Rematch on the main menu. It’s off by default. The host decides in co-op. Changing the setting won’t affect a run in progress.
+
+By default, collect three keys before defeating the Act III boss:
 
 - **Ruby:** Choose Recall at a Rest Site.
 - **Emerald:** Defeat a burning Elite.
