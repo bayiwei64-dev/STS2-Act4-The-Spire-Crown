@@ -19,16 +19,17 @@ namespace HeartLab;
 public struct NetClaimTowerKey : INetAction
 {
     public bool Blue;
-    public void Serialize(PacketWriter writer)=>writer.WriteBool(Blue);
-    public void Deserialize(PacketReader reader)=>Blue=reader.ReadBool();
-    public GameAction ToGameAction(Player player)=>new ClaimTowerKey(player,Blue);
+    public bool Personal;
+    public void Serialize(PacketWriter writer){writer.WriteBool(Blue);if(Blue)writer.WriteBool(Personal);}
+    public void Deserialize(PacketReader reader){Blue=reader.ReadBool();Personal=Blue && reader.ReadBool();}
+    public GameAction ToGameAction(Player player)=>new ClaimTowerKey(player,Blue,Personal);
 }
 
-internal sealed class ClaimTowerKey(Player player,bool blue) : GameAction
+internal sealed class ClaimTowerKey(Player player,bool blue,bool personal=false) : GameAction
 {
     public override ulong OwnerId=>player.NetId;
     public override GameActionType ActionType=>GameActionType.NonCombat;
-    public override INetAction ToNetAction()=>new NetClaimTowerKey{Blue=blue};
+    public override INetAction ToNetAction()=>new NetClaimTowerKey{Blue=blue,Personal=personal};
 
     private static readonly Func<RestSiteSynchronizer,Player,int,Task<bool>> choose=
         AccessTools.Method(typeof(RestSiteSynchronizer),"ChooseOption")
@@ -54,7 +55,9 @@ internal sealed class ClaimTowerKey(Player player,bool blue) : GameAction
         if(Summit.Current is not {Party:true,InSummit:false} keys || player.RunState!=Summit.State)return;
         if(blue)
         {
-            if(player.RunState.CurrentRoom is TreasureRoom)TakeBlue(keys);
+            if(player.RunState.CurrentRoom is not TreasureRoom)return;
+            if(personal)SapphireChoice.Resolve(keys,player);
+            else TakeBlue(keys);
             return;
         }
         bool success=false;

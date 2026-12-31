@@ -36,6 +36,7 @@ public sealed class KeyJourney : RunModel
     private bool ritualStarted;
     internal bool TakingBlue {get;set;}
     internal ulong? BluePayer {get;set;}
+    internal SapphireChoice? PersonalChest {get;set;}
     internal TaskCompletionSource<bool>? RecallRequest {get;set;}
     internal bool Ending {get;set;}
     internal Task<SummitDoor?>? Door {get;set;}
@@ -94,6 +95,7 @@ public sealed class KeyJourney : RunModel
         SummitUi.Refresh(this);
         TakingBlue=false;
         BluePayer=null;
+        PersonalChest=null;
         RecallRequest?.TrySetResult(false);
         RecallRequest=null;
         prices=null;

@@ -57,6 +57,7 @@ internal static class Summit
     internal static void Install(Harmony h)
     {
         ActFork.Install(h);
+        SapphireChoice.Install(h);
         void Patch(Type type,string method,string? before=null,string? after=null)
         {
             var original=method.StartsWith("get_") ? AccessTools.PropertyGetter(type,method[4..]) : AccessTools.Method(type,method);
