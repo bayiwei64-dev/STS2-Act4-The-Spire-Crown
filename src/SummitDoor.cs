@@ -44,8 +44,8 @@ internal sealed class SummitDoor
         {
             if(NRun.Instance!=run || Summit.State!=state)return null;
             var speed=SaveManager.Instance.PrefsSave.FastMode;
-            // Co-op uses one timeline regardless of individual speed settings.
-            var scene=new SummitDoor(state.Players.Count>1 || speed==FastModeType.Normal ? Normal : Fast,art,images);
+            // Co-op shares the short timeline, regardless of local speed settings.
+            var scene=new SummitDoor(state.Players.Count>1 || speed!=FastModeType.Normal ? Fast : Normal,art,images);
             scene.layer.Hide();
             run.AddChild(scene.layer);
             return scene;
