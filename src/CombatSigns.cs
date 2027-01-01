@@ -57,7 +57,7 @@ internal static class CombatSigns
 
     private static (string Title,string Text) English(Sign sign)=>sign switch
     {
-        Sign.Ward=>("Force Field","Immune to damage."),
+        Sign.Ward=>("Force Field","Immune to damage. When the next health bar fills, Debuff stacks are halved, rounded up."),
         Sign.Invincible=>("Invincible","Can take [blue]{Count}[/blue] more damage. Resets at the start of its turn."),
         Sign.Guardian=>("Sharp Hide",$"Whenever you play an [gold]Attack[/gold], take [blue]{TowerProgress.ShellDamage}[/blue] damage."),
         Sign.Hexaghost=>("Embers",$"After this enemy attacks, add [blue]{TowerProgress.BurnsPerAttack}[/blue] [gold]Burns[/gold] to your discard pile."),
@@ -79,7 +79,7 @@ internal static class CombatSigns
 
     private static (string Title,string Text) Chinese(Sign sign)=>sign switch
     {
-        Sign.Ward=>("力场","免疫伤害。"),
+        Sign.Ward=>("力场","免疫伤害。下一管生命回满时，负面效果层数减半，向上取整。"),
         Sign.Invincible=>("坚不可摧","还能受到[blue]{Count}[/blue]点伤害。\n在其回合开始时重置。"),
         Sign.Guardian=>("尖锐外壳",$"每打出一张[gold]攻击牌[/gold]，\n受到[blue]{TowerProgress.ShellDamage}[/blue]点伤害。"),
         Sign.Hexaghost=>("余烬",$"每次攻击后，将[blue]{TowerProgress.BurnsPerAttack}[/blue]张[gold]灼伤[/gold]\n放入你的弃牌堆。"),

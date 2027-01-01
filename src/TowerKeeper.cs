@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Models;
@@ -270,6 +271,36 @@ public sealed class TowerKeeper : MonsterModel
         display?.RefreshLimit();
     }
 
+    private void HalveDebuffs()
+    {
+        // Integer division truncates toward zero: 5 -> 3, -5 -> -3.
+        static int Half(int amount) => amount - amount / 2;
+        static int StrengthAfter(int amount) => amount < 0 ? Half(amount) : amount;
+
+        // Wail and Shackles already reduced the displayed Strength. Their
+        // counters are pending refunds, not a second Strength penalty. Adjust
+        // each refund by the difference between the two rounded totals so
+        // the original permanent Strength (also halved if negative) survives.
+        int strength=Creature.GetPowerAmount<StrengthPower>();
+        foreach (var power in Creature.Powers.ToArray())
+        {
+            if (power.StackType!=PowerStackType.Counter || power.TypeForCurrentAmount!=PowerType.Debuff)
+                continue;
+            int remaining=Half(power.Amount);
+            if (power is TemporaryStrengthPower)
+            {
+                int restored=strength+power.Amount;
+                remaining=StrengthAfter(restored)-StrengthAfter(strength);
+                strength=restored;
+            }
+            // Update the existing power in place. Reapplying it would run
+            // Artifact and temporary Strength hooks again.
+            if (remaining==power.Amount) continue;
+            if (remaining==0) power.RemoveInternal();
+            else power.SetAmount(remaining,silent:true);
+        }
+    }
+
     private async Task RebuildRoom()
     {
         var p=Progress;
@@ -290,7 +321,10 @@ public sealed class TowerKeeper : MonsterModel
             var life=Scaled(LifeForBar(p.Bar));
             if (Creature.MaxHp!=life) Creature.SetMaxHpInternal(life);
             Creature.SetCurrentHpInternal(life);
+            HalveDebuffs();
             if(final)ResetHeartLimit();
+            if (display!=null && NCombatRoom.Instance?.GetCreatureNode(Creature) is {} actor)
+                await actor.UpdateIntent(CombatState.PlayerCreatures);
         }
         display?.Land();
         if (!timing.Skip) await Cmd.Wait(timing.Seconds(timing.Length-land));
