@@ -33,6 +33,7 @@ public static class Entry
 
     private static void OnMenu(NMainMenu __instance)
     {
+        CrownTelemetry.Register();
         Callable.From(() =>
         {
             if (!GodotObject.IsInstanceValid(__instance) || !__instance.IsInsideTree()) return;

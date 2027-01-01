@@ -4,11 +4,11 @@
 
 《杀戮尖塔 2》单人和多人标准、恐惧模式扩展。集齐三把钥匙，击败第三幕 Boss，穿过石门登上塔冠。
 
-**1.0.10** · 适配 `public-beta v0.115.0` · 简体中文 / English · 无需前置模组
+**1.0.11** · 适配 `public-beta v0.115.0` · 简体中文 / English · 无需前置模组
 
 ## 安装
 
-**[下载安装包 / Download SpireCrown-1.0.10.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.10/SpireCrown-1.0.10.zip)**
+**[下载安装包 / Download SpireCrown-1.0.11.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.11/SpireCrown-1.0.11.zip)**
 
 1. 退出游戏。在 Steam 库中右键《杀戮尖塔 2》，选择 **管理 → 浏览本地文件**。
 2. 将压缩包里的 `mods` 文件夹解压到游戏根目录，与已有的 `mods` 合并。正确路径是 `Slay the Spire 2/mods/HeartLab/HeartLab.dll`，同一目录下还有 `HeartLab.json`。
@@ -44,13 +44,18 @@
 
 在主菜单选择「再战」，用当前模组存档中通关或第四幕战败的牌组，单人挑战门扉缔造者或建筑师。选择联机战绩时，使用你当时的牌组。
 
+## 自愿分享战报
+想帮忙调整难度？安装 RitsuLib 后，可在其遥测设置中为「第四幕：塔冠」开启战报分享。默认关闭，随时可撤销。联机时每人单独决定。
+
+开启后，门扉和建筑师的战报会发往 PostHog（美国），包括你的角色、牌组、遗物、药水、模式、进阶、人数、钥匙设置、血量、胜负和各阶段数据，以及匿名安装与会话标识、版本、系统和语言。不含 Steam ID、昵称、队友牌组或「再战」记录。
+
 ## English
 
-**Act IV: The Spire's Crown** extends Standard and Dread runs in *Slay the Spire 2*, solo or co-op. Version 1.0.10 targets `public-beta v0.115.0` and requires no other mods.
+**Act IV: The Spire's Crown** extends Standard and Dread runs in *Slay the Spire 2*, solo or co-op. Version 1.0.11 targets `public-beta v0.115.0` and requires no other mods.
 
 ### Installation
 
-**[Download SpireCrown-1.0.10.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.10/SpireCrown-1.0.10.zip)** · [Release notes](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/tag/v1.0.10)
+**[Download SpireCrown-1.0.11.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.11/SpireCrown-1.0.11.zip)** · [Release notes](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/tag/v1.0.11)
 
 1. Close the game. In your Steam Library, right-click *Slay the Spire 2* and select **Manage → Browse local files**.
 2. Extract the `mods` folder into the game root, merging it with any existing `mods` folder. Check that `Slay the Spire 2/mods/HeartLab/HeartLab.dll` and `HeartLab.json` are in the same folder.
@@ -81,6 +86,11 @@ With Act Like It 2 enabled, collecting all three keys adds the Spire's Crown to 
 In Dread, burning Elites keep the act's Dominion without an extra modifier. Each player gains an Ascender's Bane upon entering Act IV. Whenever the door breaks, each living player adds a Dazed to their discard pile. Once you enter the Spire's Crown, you must defeat the Architect to win. A loss there ends your Dread streak.
 
 Choose **Rematch** on the main menu to face either enemy solo. Pick a win or an Act IV loss from your current modded profile. For co-op runs, you play your own deck.
+
+### Optional battle reports
+Want to help balance Act IV? If you have RitsuLib, you can opt in to battle reports for Act IV: The Spire's Crown in its telemetry settings. Sharing is off by default. You can opt out at any time. Each co-op player decides separately.
+
+Reports go to PostHog (US) after Doormaker and Architect fights. They include your character, deck, relics, potions, mode, Ascension, party size, starting keys setting, HP, outcome and phase stats, plus anonymous installation and session IDs, versions, OS and language. They exclude Steam IDs, names, teammates’ decks and Rematches.
 
 ## 源码与许可 · Source and license
 

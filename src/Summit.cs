@@ -96,6 +96,7 @@ internal static class Summit
         Patch(typeof(NMapScreen),"DrawPaths",nameof(Compact));
         Patch(typeof(NMapScreen),"GetRowScrollPos",after:nameof(CenterMap));
         Patch(typeof(RunManager),"WinRun",nameof(StandUp));
+        Patch(typeof(RunManager),nameof(RunManager.OnEnded),nameof(FinishReport));
         Patch(typeof(RunManager),"ProceedFromTerminalRewardsScreenAsync",nameof(EndTower));
         Patch(typeof(RunManager),"EnterNextAct",nameof(EndTower));
         Patch(typeof(ProgressSaveManager),"UpdateWithRunData",after:nameof(Unlock));
@@ -379,6 +380,13 @@ internal static class Summit
         NRun.Instance?.GlobalUi.TopBar.LeftContainer.GetNodeOrNull<Control>("HeartLabKeys")?.Hide();
         __result=FinishSummit(result);
         return false;
+    }
+
+    // A wipe can end the run before CombatEnded; victories use AfterCombatVictory.
+    private static void FinishReport(bool isVictory)
+    {
+        if (!isVictory && Current is { } keys && State?.CurrentRoom is CombatRoom room)
+            keys.FinishReport(room,false);
     }
 
     // Record the win at lethal damage. Only the presentation waits for input.

@@ -33,20 +33,18 @@ internal sealed class SummitMusic
         Prefix(typeof(NAudioManager),nameof(NAudioManager.SetBgmVol),nameof(Bgm));
     }
 
-    // Replacement acts can stop the native ambience and unload its bank.
-    // Never send fire-on/off to that stale event at the Crown's only camp.
-    // The Crown's continuous score does not require a rest-site transition.
+    // Boss replacements can retire the ambience even in vanilla acts.
+    // The Crown's score runs continuously across its camp; skip both fire cues.
     private static bool CampTrack() =>
         Summit.State is not {CurrentRoom:RestSiteRoom,CurrentActIndex:3} state ||
-        !Summit.IsFourth(state.Act) || state.Acts.Take(3).All(a=>a.GetType().Assembly==typeof(RunManager).Assembly);
+        !Summit.IsFourth(state.Act);
 
     private static void Choose(NRunMusicController __instance)
     {
         if(Summit.Current?.InSummit!=true && Practice.Fight is not (GateTrial or TowerTrial))return;
         if(active?.owner==__instance)return;
 
-        // Keep the game's FMOD events and banks alive: campfires and shops
-        // still set parameters on them. Route only the BGM fader to our player.
+        // Leave the game's FMOD events alone. Route only the BGM fader to our player.
         active=new SummitMusic(__instance,Practice.Fight is TowerTrial ||
             Summit.State?.CurrentRoom is CombatRoom {Encounter:TowerTrial});
         NAudioManager.Instance!.SetBgmVol(active.bgm);
