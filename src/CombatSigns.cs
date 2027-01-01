@@ -28,7 +28,7 @@ public sealed class CombatSignPower : PowerModel
     public override bool ShouldReceiveCombatHooks=>false;
     public override PowerType Type=>Kind is Sign.Pain or Sign.Memory or Sign.Glass?PowerType.Debuff:PowerType.Buff;
     public override int DisplayAmount=>count;
-    public override PowerStackType StackType=>Kind is Sign.Guardian or Sign.Hexaghost or Sign.Slime or Sign.Automaton
+    public override PowerStackType StackType=>Kind is Sign.Guardian or Sign.Hexaghost or Sign.Automaton
         or Sign.Champ or Sign.Resolve or Sign.Clock or Sign.Heart or Sign.Pain or Sign.Memory or Sign.Invincible
         ?PowerStackType.Counter:PowerStackType.Single;
     public override LocString Title=>new("powers",CombatSigns.Key(Kind)+".title");
@@ -61,14 +61,14 @@ internal static class CombatSigns
         Sign.Invincible=>("Invincible","Can take [blue]{Count}[/blue] more damage. Resets at the start of its turn."),
         Sign.Guardian=>("Sharp Hide",$"Whenever you play an [gold]Attack[/gold], take [blue]{TowerProgress.ShellDamage}[/blue] damage."),
         Sign.Hexaghost=>("Embers",$"After this enemy attacks, add [blue]{TowerProgress.BurnsPerAttack}[/blue] [gold]Burns[/gold] to your discard pile."),
-        Sign.Slime=>("Slime Spray",$"In [blue]{{Count}}[/blue] {{Count:plural:turn|turns}}, this enemy adds [blue]{TowerProgress.SlimesPerWave}[/blue] [gold]Slimed[/gold] to your discard pile at the end of its turn."),
-        Sign.Automaton=>("Charged Slam","[gold]Slam[/gold] deals [blue]{Count}[/blue] additional damage."),
+        Sign.Slime=>("Slime Spray",$"After attacking, this enemy adds [blue]{TowerProgress.SlimesPerWave}[/blue] [gold]Slimed[/gold] to your discard pile."),
+        Sign.Automaton=>("Charged Slam","The next [gold]Slam[/gold] deals [blue]{Count}[/blue] additional damage."),
         Sign.Collector=>("Curse","On your first turn here, gain [blue]1[/blue] [gold]Weak[/gold], [gold]Vulnerable[/gold], and [gold]Frail[/gold]."),
-        Sign.Champ=>("Enrage",$"At the end of its turn, this enemy gains [blue]{TowerProgress.RoomGain}[/blue] [gold]Strength[/gold] until the room shatters."),
+        Sign.Champ=>("Enrage",$"This enemy has [blue]{{Count}}[/blue] extra [gold]Strength[/gold] until the room shatters."),
         Sign.Resolve=>("Momentum","Gain [blue]{Count}[/blue] extra [gold]Strength[/gold] this turn."),
         Sign.Awakened=>("Void","After each attack, shuffle [blue]1[/blue] [gold]Void[/gold] into your draw pile."),
-        Sign.Twins or Sign.Rest=>("Alternation",$"Every other attack adds [blue]{TowerProgress.DazedPerAttack}[/blue] [gold]Dazed[/gold] to your discard pile."),
-        Sign.Clock=>("Time Warp",$"Your turn ends every [blue]{TowerProgress.ClockLimit}[/blue] cards you play."),
+        Sign.Twins or Sign.Rest=>("Alternation",$"Each attack adds [blue]{TowerProgress.DazedPerAttack}[/blue] [gold]Dazed[/gold] to your discard pile."),
+        Sign.Clock=>("Time Warp",$"Your turn ends after you play [blue]{TowerProgress.ClockLimit}[/blue] cards."),
         Sign.Heart=>("Beat of Death","Whenever you play a card, take [blue]2[/blue] damage."),
         Sign.Ritual=>("Ceremonial Beast Dominion","At the start of turn [blue]2[/blue], gain [blue]1[/blue] [gold]Ritual[/gold]."),
         Sign.Glass=>("Aeonglass Dominion","On odd turns, put [blue]1[/blue] [gold]Wither[/gold] on top of your draw pile before drawing."),
@@ -83,14 +83,14 @@ internal static class CombatSigns
         Sign.Invincible=>("坚不可摧","还能受到[blue]{Count}[/blue]点伤害。\n在其回合开始时重置。"),
         Sign.Guardian=>("尖锐外壳",$"每打出一张[gold]攻击牌[/gold]，\n受到[blue]{TowerProgress.ShellDamage}[/blue]点伤害。"),
         Sign.Hexaghost=>("余烬",$"每次攻击后，将[blue]{TowerProgress.BurnsPerAttack}[/blue]张[gold]灼伤[/gold]\n放入你的弃牌堆。"),
-        Sign.Slime=>("黏液喷溅",$"再过[blue]{{Count}}[/blue]回合，在其回合结束时，将[blue]{TowerProgress.SlimesPerWave}[/blue]张[gold]黏液[/gold]放入你的弃牌堆。"),
-        Sign.Automaton=>("蓄力重击","重击额外造成[blue]{Count}[/blue]点伤害。"),
+        Sign.Slime=>("黏液喷溅",$"攻击后，将[blue]{TowerProgress.SlimesPerWave}[/blue]张[gold]黏液[/gold]放入你的弃牌堆。"),
+        Sign.Automaton=>("蓄力重击","下次重击额外造成[blue]{Count}[/blue]点伤害。"),
         Sign.Collector=>("诅咒","首次在此房间开始回合时，你获得[gold]虚弱[/gold]、[gold]易伤[/gold]和[gold]脆弱[/gold]各[blue]1[/blue]层。"),
-        Sign.Champ=>("激怒",$"回合结束时，获得[blue]{TowerProgress.RoomGain}[/blue]点[gold]力量[/gold]。房间破碎时失去。"),
+        Sign.Champ=>("激怒",$"拥有[blue]{{Count}}[/blue]点额外[gold]力量[/gold]。房间破碎时失去。"),
         Sign.Resolve=>("余威","本回合额外获得[blue]{Count}[/blue]点[gold]力量[/gold]。"),
         Sign.Awakened=>("虚无","每次攻击后，将[blue]1[/blue]张[gold]虚空[/gold]\n洗入你的抽牌堆。"),
-        Sign.Twins or Sign.Rest=>("交替",$"每隔一次攻击，将[blue]{TowerProgress.DazedPerAttack}[/blue]张[gold]晕眩[/gold]放入你的弃牌堆。"),
-        Sign.Clock=>("时间扭曲","每打出[blue]12[/blue]张牌，立即结束你的回合。"),
+        Sign.Twins or Sign.Rest=>("交替",$"攻击后，将[blue]{TowerProgress.DazedPerAttack}[/blue]张[gold]晕眩[/gold]放入你的弃牌堆。"),
+        Sign.Clock=>("时间扭曲","累计打出[blue]12[/blue]张牌，立即结束你的回合。"),
         Sign.Heart=>("死亡律动","每打出一张牌，\n受到[blue]2[/blue]点伤害。"),
         Sign.Ritual=>("仪式兽的支配","第[blue]2[/blue]回合开始时，获得[blue]1[/blue]层[gold]仪式[/gold]。"),
         Sign.Glass=>("永世沙漏的支配","奇数回合抽牌前，将[blue]1[/blue]张[gold]凋萎[/gold]放在抽牌堆顶。"),

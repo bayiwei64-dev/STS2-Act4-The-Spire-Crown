@@ -12,7 +12,7 @@ using static HeartLab.TowerFx;
 namespace HeartLab;
 
 // Shatter only the painted scenery; player, boss, intent and hand stay live.
-internal static class ChamberFx
+internal static partial class ChamberFx
 {
     private static Texture2D? Plate(Node2D stage,CanvasItem source)
     {

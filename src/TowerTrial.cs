@@ -52,7 +52,7 @@ public sealed partial class TowerTrial : EncounterModel
         // folder named after this mod's ID. Bind the game's existing scene instead.
         AccessTools.Field(typeof(EncounterModel), "_backgroundAssets").SetValue(this, Rooms[0]);
         var keeper=(TowerKeeper)ModelDb.Monster<TowerKeeper>().ToMutable();
-        keeper.Prepare(route);
+        keeper.Prepare(route,state?.Rng.Seed ?? 0);
         return [(keeper, null)];
     }
 
@@ -95,6 +95,7 @@ internal static class PracticeTrials
             [monster+".moves.STUNNED.title"] = Words.Pick("击晕","Stunned")
         };
         __instance.GetTable("monsters").MergeWith(names);
+        ReshapeIntent.Localize(__instance);
         GateTrial.Localize(__instance);
     }
 }

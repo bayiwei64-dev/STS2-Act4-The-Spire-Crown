@@ -28,7 +28,7 @@ internal sealed class TowerProgress(TowerRoute route)
     internal const int Bars=4, Growth=4, RoomGain=3, ClockLimit=12;
     internal const int Hammer=40, CopperBonus=30, Bolt=4, Hits=8;
     internal const int DazedPerAttack=3, HeartLimit=200;
-    internal const int ShellDamage=4, BurnsPerAttack=2, SlimesPerWave=5, SlimeInterval=3;
+    internal const int ShellDamage=4, BurnsPerAttack=2, SlimesPerWave=5;
     internal static int LifeForBar(int bar) => bar switch
     {
         1 => 100,
@@ -41,7 +41,16 @@ internal sealed class TowerProgress(TowerRoute route)
     public int Bar { get; private set; } = 1;
     private enum Phase { Opening, Broken, Rebuilt, Active }
     private Phase phase;
-    public Chamber Room => phase==Phase.Active ? Route[Bar] : Chamber.Summit;
+    private Chamber current, spare;
+    private bool attacked;
+    public Chamber Room => phase==Phase.Active ? current : Chamber.Summit;
+    public Chamber Backdrop=>current;
+    public bool LocalClock=>MegaCrit.Sts2.Core.Context.LocalContext.NetId is {} id && HasClock(id);
+    public bool Rotates => Bar<Bars && !Broken;
+    public bool Charged {get;private set;}
+    private readonly HashSet<ulong> spent=[];
+    private bool clockArmed;
+    public bool HasClock(ulong id)=>clockArmed && !spent.Contains(id) && !Expired(id);
     public bool Broken => phase==Phase.Broken;
     public bool NeedsRebuild => phase is Phase.Opening or Phase.Broken;
     public int RoomStrength { get; private set; }
@@ -56,25 +65,40 @@ internal sealed class TowerProgress(TowerRoute route)
     // The icon is local. Combat rules always use the actual card owner's ID.
     public int Clock => MegaCrit.Sts2.Core.Context.LocalContext.NetId is {} id ? ClockFor(id) : 0;
     public bool DazeNext { get; private set; }
-    public int SlamDamage => Hammer + (Room==Chamber.Automaton ? CopperBonus : 0);
+    public int SlamDamage => Hammer + (Charged ? CopperBonus : 0);
     public int Pulse => Room==Chamber.Heart ? 2 : 0;
-    public int SlimeCountdown { get; private set; }
 
     public bool Shatter()
     {
         if (Bar==Bars || Broken) return false;
         phase=Phase.Broken;
-        RoomStrength=SlimeCountdown=0;
+        attacked=Charged=clockArmed=false;
+        spare=default;
+        RoomStrength=0;
         DazeNext=false;
         return true;
     }
 
-    // Only completed enemy turns in an already active room advance its timer.
-    public bool EnemyTurnEnded()
+    public void Attacked(bool hammer)
     {
-        if (Room==Chamber.Champ) RoomStrength+=RoomGain;
-        if (Room!=Chamber.Slime || --SlimeCountdown>0) return false;
-        SlimeCountdown=SlimeInterval;
+        if(hammer) Charged=false;
+        attacked=Rotates && phase==Phase.Active;
+    }
+
+    // Draw a pair without replacement from the two rooms other than the current one.
+    public bool Rotate(MegaCrit.Sts2.Core.Random.Rng random)
+    {
+        if(!attacked || Broken)return false;
+        attacked=false;
+        if(spare!=default) { current=spare; spare=default; }
+        else
+        {
+            var first=Chamber.Guardian+3*(Bar-1);
+            var a=first+(current-first+1)%3;
+            var b=first+(current-first+2)%3;
+            (current,spare)=random.NextInt(2)==0?(a,b):(b,a);
+        }
+        phase=Phase.Rebuilt;
         return true;
     }
 
@@ -82,24 +106,28 @@ internal sealed class TowerProgress(TowerRoute route)
     {
         if (!NeedsRebuild) throw new InvalidOperationException("Room already rebuilt");
         if (Broken) Bar++;
+        current=Route[Bar];
         phase=Phase.Rebuilt;
         clocks.Clear();
+        spent.Clear();
     }
 
     public bool BeginPlayerTurn()
     {
         foreach(var (id,count) in clocks)
-            if(count==ClockLimit) clocks.Remove(id);
+            if(count==ClockLimit){clocks.Remove(id);spent.Add(id);}
         if (phase!=Phase.Rebuilt) return false;
         phase=Phase.Active;
-        SlimeCountdown=Room==Chamber.Slime ? 1 : 0;
+        if(current==Chamber.Automaton)Charged=true;
+        if(current==Chamber.Champ)RoomStrength+=RoomGain;
+        if(current==Chamber.Clock){clockArmed=true;spent.Clear();}
         DazeNext=Room==Chamber.Twins;
         return true;
     }
 
     public bool CountCard(ulong id)
     {
-        if (Broken || Room!=Chamber.Clock || Expired(id)) return false;
+        if (!HasClock(id)) return false;
         return (clocks[id]=ClockFor(id)+1)==ClockLimit;
     }
 

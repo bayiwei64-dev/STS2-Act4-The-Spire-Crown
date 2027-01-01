@@ -32,7 +32,22 @@ public sealed class TowerKeeper : MonsterModel
         ModelDb.Monster<Architect>().GenerateAnimator(controller);
 
     internal TowerProgress Progress { get; private set; } = null!;
-    internal void Prepare(TowerRoute route) => Progress=new TowerProgress(route);
+    private MegaCrit.Sts2.Core.Random.Rng rooms=null!;
+    internal void Prepare(TowerRoute route,ulong seed=0)
+    {
+        Progress=new TowerProgress(route);
+        rooms=new(seed,"HeartLab.roomPairs");
+    }
+    private MoveState[] attacks=[];
+    private void UpdateRotationIntent()
+    {
+        foreach(var move in attacks)
+        {
+            if((move.Intents.Count>1)==Progress.Rotates)continue;
+            AbstractIntent[] intents=Progress.Rotates?[move.Intents[0],new ReshapeIntent()]:[move.Intents[0]];
+            HarmonyLib.AccessTools.PropertySetter(typeof(MoveState),nameof(MoveState.Intents)).Invoke(move,[intents]);
+        }
+    }
     private TowerDisplay? display;
     private HashSet<CardPlay>? reflected;
     private HashSet<CardPlay>? lastTicks;
@@ -55,7 +70,9 @@ public sealed class TowerKeeper : MonsterModel
         MoveState multi = new(Volley, _ => Strike(false), new MultiAttackIntent(Bolt, Hits));
         MoveState? grow = null;
         grow = new(Build, BeginPair, new BuffIntent());
-        MoveState open = new(Open, BeginPair, new BuffIntent());
+        MoveState open = new(Open, BeginPair, new ReshapeIntent(true));
+        attacks=[hammer,multi];
+        UpdateRotationIntent();
 
         // The game seeds each monster identically on all clients. Roll once
         // per pair, never on an intent preview, room change or stun recovery.
@@ -92,7 +109,7 @@ public sealed class TowerKeeper : MonsterModel
     private async Task Strike(bool hammer)
     {
         var p=Progress;
-        bool copper=hammer && p.Room==Chamber.Automaton;
+        bool copper=hammer && p.Charged;
         var attack = DamageCmd.Attack(hammer ? p.SlamDamage : Bolt).FromMonster(this)
             .WithHitCount(hammer ? 1 : Hits)
             .OnlyPlayAnimOnce().WithAttackerAnim("Attack", .5f);
@@ -119,6 +136,8 @@ public sealed class TowerKeeper : MonsterModel
 
         // Only an intact room can generate new statuses. Count attack actions, not hits.
         if (p.Broken) return;
+        p.Attacked(hammer);
+        if(p.Room==Chamber.Slime) await Scatter<Slimed>(SlimesPerWave);
         if (p.Room==Chamber.Hexaghost) await Scatter<Burn>(BurnsPerAttack);
         if (p.Room==Chamber.Awakened) await Scatter<MegaCrit.Sts2.Core.Models.Cards.Void>(1, PileType.Draw);
         if (p.Room==Chamber.Twins)
@@ -137,7 +156,7 @@ public sealed class TowerKeeper : MonsterModel
         // Remember the play even if it breaks this room, including nested plays.
         if (!Progress.Broken && Progress.Room==Chamber.Guardian && cardPlay.Card.Type==CardType.Attack)
             (reflected ??= []).Add(cardPlay);
-        if (Progress.Room==Chamber.Clock && !Progress.Broken)
+        if (Progress.HasClock(cardPlay.Player.NetId))
         {
             bool expires=Progress.CountCard(cardPlay.Player.NetId);
             if(expires)(lastTicks??=[]).Add(cardPlay);
@@ -184,7 +203,9 @@ public sealed class TowerKeeper : MonsterModel
         if (creature!=Creature) return;
         bool first=Progress.Shatter();
         creature.SetCurrentHpInternal(1);
-        if (!first || display==null) return;
+        if(!first)return;
+        UpdateRotationIntent();
+        if(display==null)return;
         display.Shatter();
         if (CombatState.CurrentSide==CombatSide.Player &&
             NCombatRoom.Instance?.GetCreatureNode(creature) is {} actor)
@@ -237,9 +258,7 @@ public sealed class TowerKeeper : MonsterModel
             await RebuildRoom();
             return;
         }
-        if (Progress.EnemyTurnEnded()) await Scatter<Slimed>(SlimesPerWave);
-        display?.Refresh();
-        if (Progress.Room==Chamber.Champ) display?.Beat();
+        if(Progress.Rotate(rooms) && display!=null)await display.Rotate();
     }
 
     private int Scaled(int amount)=>(int)Creature.ScaleHpForMultiplayer(amount,CombatState.Encounter,
@@ -257,6 +276,7 @@ public sealed class TowerKeeper : MonsterModel
         if (p.Broken && display!=null) await display.WaitForDebris();
         if (!Creature.IsAlive) return;
         p.Rebuild();
+        UpdateRotationIntent();
         bool final=p.Bar==Bars;
         var timing=display!=null ? RoomTiming.Arrival(final) : default;
         float land=final ? RoomTiming.Surge : RoomTiming.Floor;
@@ -293,6 +313,8 @@ public sealed class TowerKeeper : MonsterModel
         display?.Refresh();
         if (!activated) return;
         display?.Activate();
+        if(display!=null && NCombatRoom.Instance?.GetCreatureNode(Creature) is {} actor)
+            await actor.UpdateIntent(CombatState.PlayerCreatures);
         if (p.Room==Chamber.Collector)
         {
             var targets=combatState.PlayerCreatures.Where(c=>c.IsAlive).ToArray();
@@ -313,7 +335,12 @@ public sealed class TowerKeeper : MonsterModel
             var cards=Enumerable.Range(0,count).Select(_=>CombatState.CreateCard<T>(player)).ToArray();
             var results=await CardPileCmd.AddGeneratedCardsToCombat(cards,pile,null,
                 pile==PileType.Draw ? CardPilePosition.Random : CardPilePosition.Bottom);
-            foreach (var result in results) CardCmd.PreviewCardPileAdd(result, .7f);
+            foreach (var result in results)
+            {
+                CardCmd.PreviewCardPileAdd(result, .7f);
+                if(result.success && LocalContext.IsMine(result.cardAdded))
+                    display?.TrackPreview(result.cardAdded);
+            }
         }
     }
 }

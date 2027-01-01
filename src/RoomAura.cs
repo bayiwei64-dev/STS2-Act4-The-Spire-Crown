@@ -6,7 +6,7 @@ namespace HeartLab;
 
 // A room may outlive a single attack, but never its own break animation.
 // Coordinates are local to the visible portion of the Architect's hitbox.
-internal sealed class RoomAura
+internal sealed partial class RoomAura
 {
     private readonly Node2D root;
     private readonly Sign kind;
@@ -29,6 +29,8 @@ internal sealed class RoomAura
         root=Group(box,box.Size*new Vector2(.56f,.65f));
         root.Name="RoomAura";
         root.Scale=box.Size/new Vector2(470,706);
+        Inscribe(actor);
+        if(kind==Sign.Guardian)return;
         if(kind==Sign.Awakened)
         {
             ClassicCombatFx.AwakenedEye(root,actor);
@@ -174,17 +176,9 @@ internal sealed class RoomAura
         }
         if(kind==Sign.Champ){Empower(false);return;}
         if(kind is Sign.Clock or Sign.Automaton or Sign.Awakened)return;
+        if(kind==Sign.Guardian){Counter();return;}
         var burst=Group(root,new(-65,-20));
-        if(kind==Sign.Guardian)
-        {
-            for(int j=-1;j<=1;j++)
-            {
-                var spike=Particle(burst,"combat/spike",new(-28,j*40),new(41,131),Sun);
-                spike.Rotation=-Mathf.Pi/2-.38f*j;
-                spike.CreateTween().SetSpeedScale(Speed).TweenProperty(spike,"position",new Vector2(-129,72*j),.18);
-            }
-        }
-        else if(kind==Sign.Heart)
+        if(kind==Sign.Heart)
         {
             var beat=Particle(burst,"whiteRing",default,new(96,96),Blood);
             beat.CreateTween().SetSpeedScale(Speed).TweenProperty(beat,"scale",beat.Scale*2.1f,.33);
@@ -204,6 +198,8 @@ internal sealed class RoomAura
 
     internal void Clear()
     {
+        RestoreFlame(); if(kind==Sign.Guardian && Scatter())return;
+        if(behind!=null && GodotObject.IsInstanceValid(behind)){behind.Hide();behind.QueueFree();}
         if(!GodotObject.IsInstanceValid(root))return;
         root.Hide();
         root.QueueFree();

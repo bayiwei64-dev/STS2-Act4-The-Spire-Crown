@@ -1,6 +1,8 @@
 using Godot;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Nodes.Vfx;
 using MegaCrit.Sts2.Core.Rooms;
@@ -16,7 +18,8 @@ internal sealed class TowerDisplay
     private readonly BackgroundAssets[] scenes;
     private RoomAura? aura;
     private Sign? active;
-    private readonly Node2D?[] backdrops=new Node2D?[TowerProgress.Bars];
+    private readonly Dictionary<Chamber,Node2D> backdrops=[];
+    private RoomAura? dial,charge;
     private Node2D? heart;
     private CanvasItem? alternate;
     private Node2D? transition, dormantHeart;
@@ -24,6 +27,7 @@ internal sealed class TowerDisplay
     private ArchitectWard? field;
     private Tween? collapse;
     private float settle;
+    private readonly HashSet<CardModel> scattered = [];
 
     internal TowerDisplay(TowerKeeper model, NCombatRoom combat, BackgroundAssets[] backgrounds)
     {
@@ -48,13 +52,30 @@ internal sealed class TowerDisplay
         var p=boss.Progress;
         if(p.Broken)CombatSigns.Show(boss.Creature,Sign.Ward);
         else CombatSigns.Remove(boss.Creature,Sign.Ward);
-        Sign? next=p.Room==Chamber.Summit ? null : Mark(p.Room,p.DazeNext);
+        Sign? next=p.Room is Chamber.Summit or Chamber.Clock or Chamber.Automaton or Chamber.Champ
+            ? null : Mark(p.Room,p.DazeNext);
         if(active!=next)
         {
             if(active is {} old) CombatSigns.Remove(boss.Creature,old);
             active=next;
         }
         if(next is {} sign)CombatSigns.Show(boss.Creature,sign,Count(p));
+        void Carry(Sign kind,bool visible,int count)
+        {
+            if(visible)CombatSigns.Show(boss.Creature,kind,count);
+            else CombatSigns.Remove(boss.Creature,kind);
+        }
+        Carry(Sign.Automaton,p.Charged,TowerProgress.CopperBonus);
+        Carry(Sign.Clock,p.LocalClock,p.Clock);
+        Carry(Sign.Champ,p.RoomStrength>0,p.RoomStrength);
+        if(!p.Charged){charge?.Clear();charge=null;}
+        if (p.LocalClock) dial?.Tick(p.Clock);
+        else if (dial!=null)
+        {
+            if (p.Clock==TowerProgress.ClockLimit && !p.Broken) dial.Midnight();
+            else dial.Clear();
+            dial=null;
+        }
     }
 
     internal static Sign Mark(Chamber chamber,bool ready)=>chamber switch
@@ -70,7 +91,7 @@ internal sealed class TowerDisplay
     private static int Count(TowerProgress p)=>p.Room switch
     {
         Chamber.Clock=>p.Clock, Chamber.Champ=>p.RoomStrength, Chamber.Heart=>p.Pulse,
-        Chamber.Slime=>p.SlimeCountdown, Chamber.Automaton=>TowerProgress.CopperBonus,
+        Chamber.Automaton=>TowerProgress.CopperBonus,
         Chamber.Guardian=>TowerProgress.ShellDamage, Chamber.Hexaghost=>TowerProgress.BurnsPerAttack, _=>0
     };
 
@@ -140,26 +161,25 @@ internal sealed class TowerDisplay
         flash.TweenCallback(Callable.From(edge.QueueFree));
     }
 
-    // Decode only the rolled route during combat setup. Loading its PNGs
-    // on the first frame of each cast steals time from the staff gesture.
+    // The three variants of each floor reuse one set of atlas pages.
     private void PrepareScenes()
     {
-        for(int i=0;i<backdrops.Length;i++)
+        var pages=new Dictionary<string,Texture2D>();
+        foreach(var chamber in Enum.GetValues<Chamber>().Where(c=>c!=Chamber.Summit))
         {
-            var chamber=i==0?Chamber.Heart:boss.Progress.Route[i];
             try
             {
-                if(ClassicRooms.Create(chamber) is not {} view)continue;
+                if(ClassicRooms.Create(chamber,pages) is not {} view)continue;
                 view.Hide();
                 ClassicRooms.Attach(view,room.Background,room);
-                backdrops[i]=view;
+                backdrops[chamber]=view;
             }
             catch(Exception e) when(e is IOException or UnauthorizedAccessException or InvalidDataException)
             {
                 GD.PushWarning($"HeartLab: 无法读取一代{chamber}房间，使用二代背景：{e.Message}");
             }
         }
-        heart=backdrops[0];
+        heart=backdrops.GetValueOrDefault(Chamber.Heart);
         ChangeScene(0,default);
     }
 
@@ -178,11 +198,10 @@ internal sealed class TowerDisplay
             dormantHeart=null;
         }
         var outgoing=alternate ?? (CanvasItem?)heart ?? original;
-        if (alternate!=null) { alternate.Hide(); alternate.QueueFree(); alternate=null; }
-        if(index!=0 && backdrops[index] is {} ready)
+        if (alternate!=null) { alternate.Hide(); if(alternate is NCombatBackground)alternate.QueueFree(); alternate=null; }
+        if(index!=0 && backdrops.TryGetValue(boss.Progress.Backdrop,out var ready))
         {
             alternate=ready;
-            backdrops[index]=null;
             ready.Show();
         }
         if(index!=0 && alternate==null)
@@ -221,6 +240,7 @@ internal sealed class TowerDisplay
 
     internal void Shatter()
     {
+        scattered.Clear();
         if(!GodotObject.IsInstanceValid(room)) return;
         aura?.Clear();
         aura=null;
@@ -272,11 +292,59 @@ internal sealed class TowerDisplay
         if(boss.Progress.Bar==TowerProgress.Bars)heartbeat=HeartLink.Pulse(room,boss);
     }
 
+    internal void TrackPreview(CardModel card) => scattered.Add(card);
+
+    // PreviewCardPileAdd returns immediately. The original card node stays in its
+    // preview container until the flight to the pile finishes, including the trail.
+    private async Task WaitForScatteredCards()
+    {
+        var ui=room.Ui;
+        var batch=ui.CardPreviewContainer.GetChildren().Concat(ui.MessyCardPreviewContainer.GetChildren())
+            .OfType<NCard>().Where(card=>card.Model is {} model && scattered.Contains(model)).ToArray();
+        var tree=room.GetTree();
+        // A replaced or stalled preview must not hold the turn indefinitely.
+        double remaining=3.5;
+        while(remaining>0 && GodotObject.IsInstanceValid(room) && room.IsInsideTree() &&
+              batch.Any(card=>GodotObject.IsInstanceValid(card) && card.IsInsideTree()))
+        {
+            remaining-=room.GetProcessDeltaTime();
+            await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+        }
+    }
+
+    internal async Task Rotate()
+    {
+        if(!GodotObject.IsInstanceValid(room) || !room.IsInsideTree())return;
+        var timing=ChamberFx.ExchangeTiming;
+        if(scattered.Count>0)
+        {
+            if(!timing.Skip)await WaitForScatteredCards();
+            scattered.Clear();
+            if(!GodotObject.IsInstanceValid(room) || !room.IsInsideTree())return;
+        }
+        var outgoing=alternate;
+        var previous=aura;
+        aura=null;
+        ChangeScene(boss.Progress.Bar,default);
+        Refresh();
+        if(timing.Skip || outgoing==null){previous?.Clear();return;}
+        transition=ChamberFx.Exchange(room,outgoing,boss,timing,previous);
+        await Cmd.Wait(timing.Seconds(timing.Length));
+        previous?.Clear();
+    }
+
     internal void Activate()
     {
         if(!GodotObject.IsInstanceValid(room) || !room.IsInsideTree())return;
-        if(boss.Progress.Room!=Chamber.Collector && room.GetCreatureNode(boss.Creature) is {} actor)
-            aura=new RoomAura(actor,Mark(boss.Progress.Room,true));
+        var p=boss.Progress;
+        if(room.GetCreatureNode(boss.Creature) is {} actor)
+        {
+            var sign=Mark(p.Room,true);
+            if(sign==Sign.Clock)dial??=new RoomAura(actor,sign);
+            else if(sign==Sign.Automaton)charge??=new RoomAura(actor,sign);
+            else aura=new RoomAura(actor,sign);
+            CombatSigns.Trigger(boss.Creature,sign);
+        }
         if(boss.Progress.Room==Chamber.Heart && TowerFx.Speed<4)
         {
             // Reveal the label as the room's blood spiral reaches its center.

@@ -30,6 +30,9 @@ expected.AddRange(new[]{"HeartLab.Chamber.strengthen","HeartLab.Chamber.heartbea
 expected.AddRange(new[]{"defeat-1","defeat-2","defeat-3","defeat-4","defeat-hit","heart","summit","victory-hit","victory"}
     .Select(id => "HeartLab.Score."+id));
 
+expected.AddRange(new[]{"donu.png","deca.png","Guardian.png","Guardian.json","Escapement.gdshader","Gilt.gdshader","Viscous.gdshader","Jaws.gdshader"}
+    .Select(id => "HeartLab.Rotation."+id));
+
 var missing = expected.Except(embedded.Keys).ToArray();
 if (missing.Length != 0)
     throw new InvalidDataException("Incompatible release. Missing: " + string.Join(", ",missing));

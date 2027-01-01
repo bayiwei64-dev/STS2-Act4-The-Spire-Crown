@@ -8,7 +8,7 @@ internal static class ClassicRooms
 {
     internal readonly record struct Slice(string Page,Rect2 Region,Vector2 Offset);
 
-    internal static Node2D? Create(Chamber chamber)
+    internal static Node2D? Create(Chamber chamber,Dictionary<string,Texture2D>? cache=null)
     {
         string folder=chamber switch
         {
@@ -24,14 +24,14 @@ internal static class ClassicRooms
             ZipArchiveEntry File(string path)=>archive.GetEntry(folder+path)
                 ?? throw new InvalidDataException(folder+path);
             var atlas=ReadAtlas(File("scene.atlas"));
-            var pages=new Dictionary<string,Texture2D>();
+            var pages=cache??new Dictionary<string,Texture2D>();
             var light=new CanvasItemMaterial{BlendMode=CanvasItemMaterial.BlendModeEnum.Add};
             Sprite2D Layer(string key,Color? tint=null,bool lit=false)
             {
                 if(!atlas.TryGetValue(key=="bg"?key:"mod/"+key,out var part))
                     throw new InvalidDataException(folder+key);
-                if(!pages.TryGetValue(part.Page,out var page))
-                    pages[part.Page]=page=ClassicUi.Texture(File(part.Page));
+                if(!pages.TryGetValue(folder+part.Page,out var page))
+                    pages[folder+part.Page]=page=ClassicUi.Texture(File(part.Page));
                 var sprite=new Sprite2D{Name=key,Texture=page,RegionEnabled=true,RegionRect=part.Region,
                     RegionFilterClipEnabled=true,Position=new Vector2(part.Offset.X,1080-part.Offset.Y-part.Region.Size.Y)
                         +part.Region.Size/2,SelfModulate=tint??Colors.White};

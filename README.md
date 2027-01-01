@@ -4,11 +4,11 @@
 
 《杀戮尖塔 2》单人和多人标准、恐惧模式扩展。集齐三把钥匙，击败第三幕 Boss，穿过石门登上塔冠。
 
-**1.0.11** · 适配 `public-beta v0.115.0` · 简体中文 / English · 无需前置模组
+**1.0.12** · 适配 `public-beta v0.115.0` · 简体中文 / English · 无需前置模组
 
 ## 安装
 
-**[下载安装包 / Download SpireCrown-1.0.11.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.11/SpireCrown-1.0.11.zip)**
+**[下载安装包 / Download SpireCrown-1.0.12.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.12/SpireCrown-1.0.12.zip)**
 
 1. 退出游戏。在 Steam 库中右键《杀戮尖塔 2》，选择 **管理 → 浏览本地文件**。
 2. 将压缩包里的 `mods` 文件夹解压到游戏根目录，与已有的 `mods` 合并。正确路径是 `Slay the Spire 2/mods/HeartLab/HeartLab.dll`，同一目录下还有 `HeartLab.json`。
@@ -32,7 +32,7 @@
 
 联机时全队共享钥匙。只有拿红钥匙或蓝钥匙的玩家会消耗自己的休息机会或宝箱遗物。全员启用相同版本的模组即可，游戏语言可以不同。
 
-第四幕依次为 **休息处 → 商店 → 门扉缔造者 → 建筑师**。建筑师会在战斗中切换房间，每一幕的房间都取材于初代对应幕的三位 Boss，共有 27 种组合。六名角色各有专属胜利结算特效。
+第四幕依次为 **休息处 → 商店 → 门扉缔造者 → 建筑师**。建筑师的前三管血各有三种房间，分别取材于初代对应幕的三位 Boss。每次攻击后，建筑师都会换一间；强化和眩晕时不换。六名角色各有专属胜利结算特效。
 
 启用 Act Like It 2 后，集齐三把钥匙才会在第三幕结束时看到「塔冠」。你也可以选择其他可用的第四幕或直接胜利。联机时由全队投票。
 
@@ -51,11 +51,11 @@
 
 ## English
 
-**Act IV: The Spire's Crown** extends Standard and Dread runs in *Slay the Spire 2*, solo or co-op. Version 1.0.11 targets `public-beta v0.115.0` and requires no other mods.
+**Act IV: The Spire's Crown** extends Standard and Dread runs in *Slay the Spire 2*, solo or co-op. Version 1.0.12 targets `public-beta v0.115.0` and requires no other mods.
 
 ### Installation
 
-**[Download SpireCrown-1.0.11.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.11/SpireCrown-1.0.11.zip)** · [Release notes](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/tag/v1.0.11)
+**[Download SpireCrown-1.0.12.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.12/SpireCrown-1.0.12.zip)** · [Release notes](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/tag/v1.0.12)
 
 1. Close the game. In your Steam Library, right-click *Slay the Spire 2* and select **Manage → Browse local files**.
 2. Extract the `mods` folder into the game root, merging it with any existing `mods` folder. Check that `Slay the Spire 2/mods/HeartLab/HeartLab.dll` and `HeartLab.json` are in the same folder.
@@ -79,7 +79,7 @@ With Relic Reward Choices in personal chest mode, you can take the Sapphire Key 
 
 In co-op the party shares the keys. Only the player who takes the Ruby or Sapphire Key gives up a Rest Site action or a relic. Everyone needs the same mod version. Each player can use their own game language.
 
-Visit a Rest Site and a Merchant, then face **the Doormaker** and **the Architect**. The Architect changes rooms mid-fight. Each of the first three acts of the original game contributes one of three boss traits, for 27 possible combinations. Each of the six characters has a unique victory effect.
+Visit a Rest Site and a Merchant, then face **the Doormaker** and **the Architect**. During each of his first three health bars, the Architect cycles through rooms inspired by the three bosses of the corresponding act in the original Slay the Spire. He changes rooms after attacking, but stays put when buffing or stunned. Each of the six characters has a unique victory effect.
 
 With Act Like It 2 enabled, collecting all three keys adds the Spire's Crown to the choices after Act III. You can also choose another available fourth act or go straight to victory. In co-op, the party votes.
 
