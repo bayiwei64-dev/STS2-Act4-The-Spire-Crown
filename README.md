@@ -4,11 +4,11 @@
 
 《杀戮尖塔 2》单人和多人标准、恐惧模式扩展。集齐三把钥匙，击败第三幕 Boss，穿过石门登上塔冠。
 
-**1.0.13** · 适配 `public-beta v0.115.0` · 简体中文 / English · 无需前置模组
+**1.0.14** · 适配 `public-beta v0.115.0` · 简体中文 / English · 无需前置模组
 
 ## 安装
 
-**[下载安装包 / Download SpireCrown-1.0.13.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.13/SpireCrown-1.0.13.zip)**
+**[下载安装包 / Download SpireCrown-1.0.14.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.14/SpireCrown-1.0.14.zip)**
 
 1. 退出游戏。在 Steam 库中右键《杀戮尖塔 2》，选择 **管理 → 浏览本地文件**。
 2. 将压缩包里的 `mods` 文件夹解压到游戏根目录，与已有的 `mods` 合并。正确路径是 `Slay the Spire 2/mods/HeartLab/HeartLab.dll`，同一目录下还有 `HeartLab.json`。
@@ -53,11 +53,11 @@
 
 ## English
 
-**Act IV: The Spire's Crown** extends Standard and Dread runs in *Slay the Spire 2*, solo or co-op. Version 1.0.13 targets `public-beta v0.115.0` and requires no other mods.
+**Act IV: The Spire's Crown** extends Standard and Dread runs in *Slay the Spire 2*, solo or co-op. Version 1.0.14 targets `public-beta v0.115.0` and requires no other mods.
 
 ### Installation
 
-**[Download SpireCrown-1.0.13.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.13/SpireCrown-1.0.13.zip)** · [Release notes](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/tag/v1.0.13)
+**[Download SpireCrown-1.0.14.zip](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/download/v1.0.14/SpireCrown-1.0.14.zip)** · [Release notes](https://github.com/bayiwei64-dev/STS2-Act4-The-Spire-Crown/releases/tag/v1.0.14)
 
 1. Close the game. In your Steam Library, right-click *Slay the Spire 2* and select **Manage → Browse local files**.
 2. Extract the `mods` folder into the game root, merging it with any existing `mods` folder. Check that `Slay the Spire 2/mods/HeartLab/HeartLab.dll` and `HeartLab.json` are in the same folder.

@@ -1,6 +1,7 @@
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Audio;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Runs;
@@ -13,6 +14,7 @@ namespace HeartLab;
 internal sealed class SummitMusic
 {
     internal const float BossGain=.70f;
+    private const float BossFade=.25f;
     private static SummitMusic? active;
     private readonly NRunMusicController owner;
     private readonly AudioStreamPlayer music=new(){Name="HeartLabScore"};
@@ -20,12 +22,19 @@ internal sealed class SummitMusic
     private float bgm;
     private float nativeGain, scoreGain=1;
     private bool boss, ended;
+    private ulong bossStart;
 
     internal static void Install(Harmony harmony)
     {
         void Prefix(Type type,string name,string hook) =>
             harmony.Patch(AccessTools.Method(type,name),prefix:new HarmonyMethod(typeof(SummitMusic),hook));
         Prefix(typeof(NRunMusicController),nameof(NRunMusicController.UpdateMusic),nameof(Choose));
+        Prefix(typeof(CombatRoom),nameof(CombatRoom.EnterInternal),nameof(PrepareBoss));
+        // Room travel and Rematch use RoomFadeIn; Continue uses FadeIn.
+        // Both methods return a Task after scheduling the reveal, not after it finishes.
+        foreach(var fade in new[]{nameof(NTransition.RoomFadeIn),nameof(NTransition.FadeIn)})
+            harmony.Patch(AccessTools.Method(typeof(NTransition),fade),
+                postfix:new HarmonyMethod(typeof(SummitMusic),nameof(RevealBoss)));
         harmony.Patch(AccessTools.Method(typeof(NRunMusicController),nameof(NRunMusicController.UpdateTrack),[typeof(RoomType)]),
             prefix:new HarmonyMethod(typeof(SummitMusic),nameof(CampTrack)));
         Prefix(typeof(NRunMusicController),nameof(NRunMusicController.TriggerCampfireGoingOut),nameof(CampTrack));
@@ -45,25 +54,28 @@ internal sealed class SummitMusic
         if(active?.owner==__instance)return;
 
         // Leave the game's FMOD events alone. Route only the BGM fader to our player.
-        active=new SummitMusic(__instance,Practice.Fight is TowerTrial ||
-            Summit.State?.CurrentRoom is CombatRoom {Encounter:TowerTrial});
+        // On Continue, NRun starts before the map and combat scene are rebuilt.
+        // Don't briefly restart the map score while loading the boss save.
+        bool waitForBoss=Practice.Fight is TowerTrial ||
+            Summit.State?.CurrentRoom is CombatRoom {Encounter:TowerTrial} ||
+            (Summit.Current?.InSummit==true && Summit.State?.CurrentMapCoord==SummitMap.BossCoord);
+        active=new SummitMusic(__instance,waitForBoss);
         NAudioManager.Instance!.SetBgmVol(active.bgm);
     }
 
-    private SummitMusic(NRunMusicController controller,bool atBoss,bool waitingForDoor=false)
+    private SummitMusic(NRunMusicController controller,bool waitForBoss,bool waitingForDoor=false)
     {
         owner=controller;
         owner.AddChild(music);
         owner.AddChild(accent);
         bgm=SaveManager.Instance.SettingsSave.VolumeBgm;
-        boss=atBoss;
         if(waitingForDoor)
         {
             nativeGain=1;
             scoreGain=0;
             music.Stream=Track("summit",true);
         }
-        else Play(boss?"heart":"summit",true);
+        else if(!waitForBoss)Play("summit",true);
         CombatManager.Instance.CombatWon+=Won;
         owner.TreeExiting+=Close;
     }
@@ -130,11 +142,45 @@ internal sealed class SummitMusic
         if(hit!=null)accent.Play();
     }
 
-    internal static void EnterBoss()
+    private static void PrepareBoss(CombatRoom __instance)
     {
-        if(active is not {boss:false,ended:false} score)return;
+        if(__instance.Encounter is not TowerTrial || __instance.IsPreFinished ||
+            active is not {boss:false,ended:false} score)return;
+        score.music.Stop();
+        score.music.Stream=Track("heart",true);
+    }
+
+    private static void RevealBoss(NTransition __instance)
+    {
+        if(active is not {boss:false,ended:false} score || __instance!=NGame.Instance?.Transition ||
+            Summit.State?.CurrentRoom is not CombatRoom {Encounter:TowerTrial,IsPreFinished:false})return;
         score.boss=true;
-        score.Play("heart",true);
+        score.scoreGain=0;
+        score.ApplyVolume();
+        // The first tween delta can include the entire loading stall. Start
+        // our clock when the reveal actually renders, not when it is queued.
+        RenderingServer.FramePostDraw+=score.FadeBoss;
+    }
+
+    private void FadeBoss()
+    {
+        // Own the subscription here only; Close may run after the fade
+        // already disconnected, or while we're waiting on the first frame.
+        if(active!=this || ended)
+        {
+            RenderingServer.FramePostDraw-=FadeBoss;
+            return;
+        }
+        if(bossStart==0)
+        {
+            music.Play();
+            bossStart=Time.GetTicksUsec();
+            return;
+        }
+        float t=(Time.GetTicksUsec()-bossStart)*.000001f/BossFade;
+        scoreGain=SummitDoor.Fade(t);
+        ApplyVolume();
+        if(t>=1)RenderingServer.FramePostDraw-=FadeBoss;
     }
 
     internal static void Duck(Node stage,RoomTiming clock,bool final)

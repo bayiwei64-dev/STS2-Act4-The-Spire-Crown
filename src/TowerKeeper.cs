@@ -59,7 +59,6 @@ public sealed class TowerKeeper : MonsterModel
         await PowerCmd.Apply<ArtifactPower>(new ThrowingPlayerChoiceContext(), Creature, 1, Creature, null);
         if (NCombatRoom.Instance is { } room && CombatState.Encounter is TowerTrial encounter)
         {
-            SummitMusic.EnterBoss();
             display = new TowerDisplay(this, room, encounter.Rooms);
         }
     }

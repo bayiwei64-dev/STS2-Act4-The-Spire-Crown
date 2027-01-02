@@ -31,9 +31,10 @@ namespace HeartLab;
 // The camp occupies the starting slot; there is no fourth Ancient or second boss.
 internal sealed class SummitMap : ActMap
 {
+    internal static readonly MapCoord BossCoord=new(3,3);
     protected override MapPoint?[,] Grid { get; }=new MapPoint[7,3];
     public override MapPoint StartingMapPoint { get; }=new(3,0) {PointType=MapPointType.RestSite};
-    public override MapPoint BossMapPoint { get; }=new(3,3) {PointType=MapPointType.Boss};
+    public override MapPoint BossMapPoint { get; }=new(BossCoord.col,BossCoord.row) {PointType=MapPointType.Boss};
     public SummitMap()
     {
         var shop=new MapPoint(3,1) {PointType=MapPointType.Shop};
